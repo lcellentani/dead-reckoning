@@ -1,0 +1,30 @@
+# Journal
+
+## Predictions (Ludo writes, before each milestone)
+
+Where will the agent fail or need me? Two or three guesses. Mark them right or wrong at the end.
+
+| Milestone | Prediction | Right? |
+| --- | --- | --- |
+| M0 | | |
+
+## Interventions (Ludo writes the first three columns)
+
+Every time you step in before a milestone is finished.
+
+| Date | What made me step in | Worth it? | Harness change |
+| --- | --- | --- | --- |
+| | | | |
+
+## Retrospectives (20 minutes, after each milestone)
+
+1. **Intent:** which acceptance check did not say what I meant?
+2. **Harness:** did any mistake happen twice?
+3. **Trust:** were my predictions right? Where should I loosen or tighten?
+4. **Understanding:** can I find any behaviour in about a minute?
+
+Then change **one** thing in the harness and write it here.
+
+## Milestone briefs (Claude writes, newest first)
+
+Added by the `milestone-brief` skill.

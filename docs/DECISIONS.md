@@ -1,0 +1,62 @@
+# Decisions
+
+Newest last. Each entry: what we chose, why, what we gave up, and what would change our mind. Keep each one under ten lines. When a decision is replaced, mark the old entry "Replaced by N" and leave it in place.
+
+Entry 5 is still a proposal. Ludo confirms or changes it before M1.
+
+## 1. C++20 for a Windows client and a Windows/Linux headless server
+
+- **Choice:** clang, CMake, Ninja. The Linux server builds and runs in WSL2.
+- **Why:** Ludo reads C++ fluently, so his attention goes to directing the agent. The Linux build catches portability mistakes and gives us address, undefined-behaviour and thread sanitizers.
+- **Gave up:** learning a new language, and a web client. Browsers have no raw UDP, and a tab cannot host a match.
+- **Change if:** a web version becomes a goal. Then `net` needs a WebTransport link and `render` needs a WebGPU version.
+
+## 2. Small libraries, no engine
+
+- **Choice:** SDL3 (window, input, audio, GPU API), ENet (UDP), GLM (maths), Dear ImGui (debug panels), doctest (tests). Fetched by CMake FetchContent at pinned versions.
+- **Why:** an engine would hide the architecture we want to understand.
+- **Gave up:** ready-made tools, asset import and an editor. ENet has no encryption.
+- **Change if:** strangers play over the internet. Then look at Valve's GameNetworkingSockets.
+
+## 3. Authoritative server with client prediction
+
+- **Why:** it suits a fast shooter over the internet, resists simple cheating, and gives one source of truth when debugging.
+- **Gave up:** the simplicity of peer-to-peer or lockstep. Lockstep would also need bit-exact floating point on every machine.
+- **Consequence:** `sim` stays free of time, I/O and rendering from the first commit. Single-player is a server with one client. Multiplayer is not added later.
+
+## 4. First version: projectile weapons only
+
+- **Why:** it avoids lag compensation, where the server rewinds the world to check a hit. Shots can also be seen and dodged. This is a simplification, not a genre rule: Descent's Vulcan cannon was close to instant.
+- **Gave up:** railgun-style weapons in the first version.
+- **Change if:** playtests need an instant-hit weapon.
+
+## 5. Levels are convex cells joined by portals (proposed)
+
+- **Why:** it fits tunnels and rooms, makes collision local to a cell and its neighbours, and gives visibility almost for free. Cells can be written by hand in a text file.
+- **Gave up:** arbitrary meshes from a 3D modelling tool.
+- **Change if:** level building becomes the bottleneck.
+
+## 6. Co-op or PvP stays open until M3 is played
+
+- **Why:** both need the same core: flight, weapons, damage and networking.
+- **Consequence:** match rules (teams, scoring, win condition, respawn) stay separate from flight, weapons and damage in `sim`, so choosing a mode does not touch them. Build no mode system before there is a second mode.
+- **Gave up:** early work on what is specific to one mode: enemy AI for co-op, fairness under lag for PvP.
+
+## 7. An old-school look, and a small renderer
+
+- **Choice:** textured low-polygon levels, simple lights, fog, bright projectiles that light the tunnel. HLSL shaders compiled at build time.
+- **Why:** it matches the original games, keeps `render` small, and keeps attention on flight and networking.
+- **Gave up:** shadows and ambient occlusion in the first version. If added later, use the simplest technique that looks right. Ray tracing is not a goal.
+- **Consequence:** the agent writes the renderer. Ludo judges the picture.
+
+## 8. Game state is one plain struct, no ECS
+
+- **Choice:** fixed-size arrays of plain structs. No pointers, no heap allocation, trivially copyable.
+- **Why:** prediction saves, rewinds and replays the state many times a second. Here a save is a copy.
+- **Gave up:** flexible composition of entities. Limits on ships and projectiles are fixed at compile time.
+- **Change if:** co-op needs many kinds of enemies and the structs become awkward.
+
+## 9. Our own collision: a sphere against cell walls
+
+- **Why:** it is small and central to how flight feels.
+- **Gave up:** a physics engine such as Jolt. No stacking, joints or debris that collides.
