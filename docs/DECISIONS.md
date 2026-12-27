@@ -92,3 +92,10 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Full copies, not per-object updates:** we have a few dozen objects and most move every tick. `render` can also skip ticks safely. Each object has an id; an id in only one `Scene` was just created or is gone.
 - **Gave up:** the picture runs up to one tick behind, and other ships are smoothed twice. An object that lives and dies between two `Scene`s is never seen; from M3, counters must cover that.
 - **Change if:** there are thousands of objects, or rendering moves to its own thread.
+
+## 15. `client` and `app` build on Linux without their window
+
+- **Choice:** on Linux, CMake leaves out `render`, SDL and the few files that need them. The rest of `client` and `app` is built and tested there.
+- **Why:** the network tests run a server and clients in one process, and the sanitizers that matter run on Linux. Prediction will live in `client`, so `client` has to be there too.
+- **Consequence:** a file that needs a window goes in the `if(WIN32)` part of its module's `CMakeLists.txt`. Including SDL anywhere else breaks the Linux build.
+- **Gave up:** `client` is not quite the same library on both systems.
