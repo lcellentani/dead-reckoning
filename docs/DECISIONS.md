@@ -77,10 +77,18 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Gave up:** the SDL Vulkan and Metal backends, so no Linux or macOS client.
 - **Change if:** a client is wanted on another platform. Then look at SDL_shadercross.
 
-## 13. `render` draws a `Scene` and never sees `sim`
+## 13. `render` draws a `Scene` and never sees `sim` (Replaced by 14)
 
 - **Choice:** `Scene` is a plain struct owned by `render` with everything one frame needs: camera, ship transforms, lights. `client` fills it from the game state every rendered frame.
 - **Why:** CMake cannot enforce "read only", but it can enforce "not at all". Rendering also runs at any rate over a 60 Hz sim, and `render` can be tested with a handmade `Scene`.
 - **Interpolation stays in `client`:** each object is on its own timeline (own ship predicted, others in the past, corrections fading out). That is netcode, so `Scene` arrives already interpolated.
 - **Gave up:** a new visible thing touches three places: `sim`, the code that fills `Scene`, and `render`.
 - **Change if:** rendering moves to its own thread. Then buffer two or three `Scene`s between the threads.
+
+## 14. A `scene` module sits between the game and `render`
+
+- **Choice:** `client` writes one full `Scene` per tick. `scene` keeps the last two and blends them; `render` asks for a blend at any frame rate. As in 13, `render` never sees `sim`.
+- **Why:** netcode timing stays in `client`, which works out where everything appears once per tick. Blending needs no GPU, so in its own module it is tested headless on Linux.
+- **Full copies, not per-object updates:** we have a few dozen objects and most move every tick. `render` can also skip ticks safely. Each object has an id; an id in only one `Scene` was just created or is gone.
+- **Gave up:** the picture runs up to one tick behind, and other ships are smoothed twice. An object that lives and dies between two `Scene`s is never seen; from M3, counters must cover that.
+- **Change if:** there are thousands of objects, or rendering moves to its own thread.
