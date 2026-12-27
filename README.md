@@ -2,14 +2,21 @@
 
 A 6DoF multiplayer first-person shooter. The name is a codename: finding your position from speed and heading alone, with no landmarks.
 
-## Start
+## Build and run
 
-1. Install: Git, CMake, Ninja, LLVM/clang, the Visual Studio Build Tools (for the Windows SDK), and WSL2 with clang, CMake and Ninja inside it.
-2. Read `docs/DECISIONS.md` and change anything you disagree with. This is the cheapest moment to do it.
-3. Run `git init`, then commit these files.
-4. Open the folder in Claude Code, in the terminal or the Desktop app, and send:
+You need Git, CMake 3.28 or newer, Ninja and LLVM/clang. On Windows, also the Visual Studio Build Tools and the Windows SDK. Linux means WSL2 with `sudo apt install clang cmake ninja-build git`.
 
-> Read CLAUDE.md and everything in docs/. Before writing code, tell me in ten lines or fewer what you find unclear or wrong in the plan. Once I answer, build M0 through to its definition of done.
+| To | Run |
+| --- | --- |
+| Build and test everything on Windows | `cmake --workflow --preset windows` |
+| Build and test the headless parts on Linux | `cmake --workflow --preset linux` |
+| The same with sanitizers | `cmake --workflow --preset linux-asan`, then `linux-tsan` |
+| Play | `build\windows\dead_reckoning.exe` |
+| Fly a fixed script and save a picture | `build\windows\dead_reckoning.exe --screenshot shot.png` |
+
+The first build downloads the libraries and takes longer.
+
+**Controls:** W A S D to move, Space and Left Ctrl for up and down, mouse or arrow keys to turn, Q and E to roll, Esc to quit.
 
 ## Before each milestone
 
