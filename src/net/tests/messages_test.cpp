@@ -72,3 +72,10 @@ TEST_CASE("a ship index outside the state is refused") {
     packet.at(7) = std::byte{200};
     CHECK_FALSE(net::read_snapshot(packet).has_value());
 }
+
+TEST_CASE("boost input survives the trip") {
+    const sim::Input sent{.boost_active = true};
+    const auto received = net::read_input(net::write_input(sent));
+    REQUIRE(received.has_value());
+    CHECK(received->boost_active == sent.boost_active);
+}

@@ -67,3 +67,10 @@ TEST_CASE("spawning stops when every slot is taken") {
     }
     CHECK_FALSE(sim::spawn_ship(state, world::Level{}).has_value());
 }
+
+TEST_CASE("one second of ticks at full speed under boost effect moves a ship forward by twice its speed") {
+    const sim::GameState state =
+        run_ticks(one_ship_at_origin(), {.move = {0.0f, 0.0f, -1.0f}, .boost_active = true}, sim::kTicksPerSecond);
+    CHECK(state.tick == 60);
+    CHECK(nearly_equal(state.ships[0].position, {0.0f, 0.0f, -12.0f}));
+}

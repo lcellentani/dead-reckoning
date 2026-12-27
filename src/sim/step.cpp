@@ -10,6 +10,7 @@ namespace dr::sim {
 
 namespace {
 
+constexpr float kBoostFactor = 2.0f;
 // Both are per axis, and axes add up: moving forward and sideways at once is 1.41 times as fast as moving forward, and
 // all three axes together 1.73 times. Whether to keep that is a decision for M1.
 constexpr float kMoveSpeed = 6.0f;  // m/s
@@ -26,7 +27,9 @@ Ship move_ship(Ship ship, const Input& input) {
         // Multiplying on the right turns around the ship's own axes, not the world's.
         ship.orientation = glm::normalize(ship.orientation * glm::angleAxis(angle, turn / angle));
     }
-    ship.position += ship.orientation * (glm::clamp(input.move, -1.0f, 1.0f) * kMoveSpeed * kDt);
+    float speed = kMoveSpeed;
+    if (input.boost_active) speed *= kBoostFactor;
+    ship.position += ship.orientation * (glm::clamp(input.move, -1.0f, 1.0f) * speed * kDt);
     return ship;
 }
 

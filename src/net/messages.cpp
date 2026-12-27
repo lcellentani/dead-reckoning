@@ -37,6 +37,7 @@ Packet write_input(const sim::Input& input) {
     write_u32(packet, input.tick);
     write_vec3(packet, input.move);
     write_vec3(packet, input.turn);
+    write_u8(packet, input.boost_active);
     return packet;
 }
 
@@ -47,6 +48,7 @@ std::optional<sim::Input> read_input(const Packet& packet) {
     input.tick = read_u32(reader);
     input.move = read_vec3(reader);
     input.turn = read_vec3(reader);
+    input.boost_active = read_u8(reader) != 0;
     if (!read_whole_packet(reader)) {
         return std::nullopt;
     }

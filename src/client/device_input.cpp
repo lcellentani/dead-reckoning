@@ -19,6 +19,11 @@ float key_axis(SDL_Scancode negative, SDL_Scancode positive) {
     return (keys[positive] ? 1.0f : 0.0f) - (keys[negative] ? 1.0f : 0.0f);
 }
 
+bool key_pressed(SDL_Scancode key) {
+    const bool* keys = SDL_GetKeyboardState(nullptr);
+    return keys[key];
+}
+
 }  // namespace
 
 void collect_events(DeviceInput& devices) {
@@ -46,6 +51,7 @@ sim::Input take_input(DeviceInput& devices, int ticks_due, float fraction) {
     input.turn.y = key_axis(SDL_SCANCODE_RIGHT, SDL_SCANCODE_LEFT) + mouse_turn.x;
     input.turn.z = key_axis(SDL_SCANCODE_E, SDL_SCANCODE_Q);
     input.turn = glm::clamp(input.turn, -1.0f, 1.0f);
+    input.boost_active = key_pressed(SDL_SCANCODE_LSHIFT);
     return input;
 }
 

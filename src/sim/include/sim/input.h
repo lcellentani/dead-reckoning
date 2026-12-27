@@ -14,6 +14,8 @@ struct Input {
     glm::vec3 move{0.0f};
     // Around the ship's axes, by the right-hand rule: +X nose up, +Y nose left, +Z roll left.
     glm::vec3 turn{0.0f};
+
+    bool boost_active = false;
 };
 
 }  // namespace dr::sim
