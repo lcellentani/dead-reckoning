@@ -24,3 +24,4 @@ include(cmake/dr_module.cmake)
 # The dependency rule from docs/ARCHITECTURE.md. This block is the only place it is written in the build.
 # A module can include the headers of the modules it USES and no others.
 dr_module(world)
+dr_module(scene)
