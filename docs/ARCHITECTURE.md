@@ -16,8 +16,8 @@ The game is a function: `step(state, inputs) -> state`, run 60 times a second. T
 | `sim` | Game state and rules: flight, weapons, damage, score | Network, rendering, wall-clock time |
 | `net` | Messages, serialization, transport, the fake test link | Rendering, input devices |
 | `server` | The authoritative sim, connected players, snapshots | Rendering |
-| `render` | GPU resources, drawing a view of the state | Network, game rules |
-| `client` | Window, input, prediction, interpolation, HUD | Server internals |
+| `render` | GPU resources, the `Scene` struct, drawing a `Scene` | `sim`, network, where a `Scene` comes from |
+| `client` | Window, input, prediction, interpolation, filling the `Scene`, HUD | Server internals |
 | `app` | The `main()` functions: which modules a program starts, and how they are linked up | Nothing, but it holds no game logic |
 
 ## Dependency rule
@@ -28,7 +28,7 @@ Arrows point at what a module may include. Nothing points back up.
 app     -> everything; nothing includes app
 client  -> render, net, sim, world
 server  -> net, sim, world
-render  -> sim (read only), world
+render  -> world
 net     -> sim (state and input types)
 sim     -> world
 world   -> nothing
@@ -36,10 +36,11 @@ world   -> nothing
 
 Each module is its own CMake target, so breaking the rule breaks the build.
 
-## Two shapes that everything relies on
+## Three shapes that everything relies on
 
 - **`GameState` is one plain struct** in `sim`: fixed-size arrays, no pointers, trivially copyable. Saving, rewinding and comparing states stay simple because of it. A `static_assert` guards it.
 - **`Link` is the only way to send bytes.** `net` has two versions: ENet for real play, and a fake one with configurable latency, jitter and loss for tests and single-player. Only the ENet version includes ENet.
+- **`Scene` is the only way to draw the game.** `client` turns game states into one `Scene` per rendered frame, already interpolated, and `render` draws it without knowing `sim` exists.
 
 ## One tick, end to end
 
@@ -49,7 +50,9 @@ Each module is its own CMake target, so breaking the rule breaks the build.
 4. `server` runs `sim::step` with every player's input for that tick.
 5. `server` sends a `Snapshot`: the state plus the last input it processed per player.
 6. `client` rewinds its ship to the snapshot, replays the inputs the server has not seen yet, and hides any small jump.
-7. `client` draws other ships slightly in the past, interpolated between two snapshots.
+7. `client` places other ships slightly in the past, interpolated between two snapshots.
+
+Then, once per rendered frame and at any rate, `client` fills a `Scene` and `render` draws it.
 
 ## Where do I find...?
 
@@ -74,6 +77,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | Tick | One fixed simulation step, 1/60 s. |
 | Input | One player's controls for one tick. |
 | Snapshot | The state the server sends to clients. |
+| Scene | Everything `render` needs to draw one frame. Filled by `client`. |
 | Prediction | A client simulating its own ship ahead of the server. |
 | Reconciliation | Rewinding to a snapshot and replaying unprocessed inputs. |
 | Interpolation | Drawing remote ships between two received snapshots. |

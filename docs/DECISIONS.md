@@ -76,3 +76,11 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Why:** the SDK is already required to build on Windows, so this adds no dependency. SDL's GPU API does not compile HLSL itself.
 - **Gave up:** the SDL Vulkan and Metal backends, so no Linux or macOS client.
 - **Change if:** a client is wanted on another platform. Then look at SDL_shadercross.
+
+## 13. `render` draws a `Scene` and never sees `sim`
+
+- **Choice:** `Scene` is a plain struct owned by `render` with everything one frame needs: camera, ship transforms, lights. `client` fills it from the game state every rendered frame.
+- **Why:** CMake cannot enforce "read only", but it can enforce "not at all". Rendering also runs at any rate over a 60 Hz sim, and `render` can be tested with a handmade `Scene`.
+- **Interpolation stays in `client`:** each object is on its own timeline (own ship predicted, others in the past, corrections fading out). That is netcode, so `Scene` arrives already interpolated.
+- **Gave up:** a new visible thing touches three places: `sim`, the code that fills `Scene`, and `render`.
+- **Change if:** rendering moves to its own thread. Then buffer two or three `Scene`s between the threads.
