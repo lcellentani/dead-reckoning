@@ -1,0 +1,77 @@
+// What Zed's debugger can start. Each entry first builds its program with the windows-debug preset, which is unoptimised,
+// so stepping follows the source. Run `cmake --workflow --preset windows-debug` once before the first use.
+[
+  {
+    "label": "Play",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "dead_reckoning"] },
+    "program": "$ZED_WORKTREE_ROOT/build/windows-debug/dead_reckoning.exe",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Fly the script and save a screenshot",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "dead_reckoning"] },
+    "program": "$ZED_WORKTREE_ROOT/build/windows-debug/dead_reckoning.exe",
+    "args": ["--screenshot", "build/windows-debug/scripted_flight.png"],
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Tests: world",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "dr_world_tests"] },
+    "program": "$ZED_WORKTREE_ROOT/build/windows-debug/dr_world_tests.exe",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Tests: scene",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "dr_scene_tests"] },
+    "program": "$ZED_WORKTREE_ROOT/build/windows-debug/dr_scene_tests.exe",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Tests: sim",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "dr_sim_tests"] },
+    "program": "$ZED_WORKTREE_ROOT/build/windows-debug/dr_sim_tests.exe",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Tests: net",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "dr_net_tests"] },
+    "program": "$ZED_WORKTREE_ROOT/build/windows-debug/dr_net_tests.exe",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Tests: server",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "dr_server_tests"] },
+    "program": "$ZED_WORKTREE_ROOT/build/windows-debug/dr_server_tests.exe",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Tests: client",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "dr_client_tests"] },
+    "program": "$ZED_WORKTREE_ROOT/build/windows-debug/dr_client_tests.exe",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Tests: app",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "dr_app_tests"] },
+    "program": "$ZED_WORKTREE_ROOT/build/windows-debug/dr_app_tests.exe",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  }
+]
