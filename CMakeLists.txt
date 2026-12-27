@@ -25,3 +25,4 @@ include(cmake/dr_module.cmake)
 # A module can include the headers of the modules it USES and no others.
 dr_module(world)
 dr_module(scene)
+dr_module(sim    USES world)
