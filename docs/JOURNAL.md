@@ -1,33 +1,49 @@
 # Journal
 
+**Harness:** everything in the project that steers Claude or catches its mistakes when Ludo is not watching. Guides steer beforehand (`CLAUDE.md`, the docs, the skills); sensors catch afterwards (tests, build rules).
+To change it, ask "what would have caught this without me?". Claude proposes an answer, Ludo says yes or no.
+
 ## Predictions (Ludo writes, before each milestone)
 
 Where will the agent fail or need me? Two or three guesses. Mark them right or wrong at the end.
 
 | Milestone | Prediction | Right? |
 | --- | --- | --- |
-| M0 | Validating if moving the camera doesn't present artifacts such as jittering | As predicted, it was hard to ensure a jitter-free behavior without long session of interactive testing. In addition, we expanded the harness to include some new test |
-| M0 | Properly enforcing architecture rule and ensure everything respects boundaries | |
-| M0 | Design and implement the module that sits between sim and render because I may not be able to properly communicate and explain my idea | |
+| M0 | Validating if moving the camera doesn't present artifacts such as jittering | As predicted, it was hard to ensure a jitter-free behavior without long sessions of interactive testing. In addition, we expanded the harness to include some new tests |
+| M0 | Properly enforcing architecture rule and ensure everything respects boundaries | No, the implementation didn't show anything of this |
+| M0 | Design and implement the module that sits between sim and render because I may not be able to properly communicate and explain my idea | No, the implementation didn't show anything of this |
 
 
 ## Interventions (Ludo writes the first three columns)
 
 Every time you step in before a milestone is finished.
 
-| Date | What made me step in | Worth it? | Harness change |
+| Date | What made me step in | Would Claude have missed it without me? | Harness change |
 | --- | --- | --- | --- |
-| 2026-12-27 | (Found by Claude, not an intervention.) The normal build hid a Direct3D warning | | `windows-debug` preset, with a test that fails on any Direct3D warning |
-| 2026-12-27 | The grid seemed to subdivide while I moved the mouse in circles. Cause: uneven mouse turning, now fixed. Some extra lines remain, but that is a display effect, and we chose to keep the grid as it is | | `mouse_motion_test.cpp`: an evenly moving mouse must turn the ship evenly at any frame rate |
+| 2026-12-27 | (Found by Claude, not an intervention.) The normal build hid a Direct3D warning | - | `windows-debug` preset, with a test that fails on any Direct3D warning |
+| 2026-12-27 | The grid seemed to subdivide while I moved the mouse in circles. Cause: uneven mouse turning, now fixed. Some extra lines remain, but that is a display effect, and we chose to keep the grid as it is | Yes. Taking part in the investigation, reading about the root cause and understanding the fix also taught me how things work and what reasoning went into the implementation | `mouse_motion_test.cpp`: an evenly moving mouse must turn the ship evenly at any frame rate |
 
 ## Retrospectives (20 minutes, after each milestone)
 
 1. **Intent:** which acceptance check did not say what I meant?
-2. **Harness:** did any mistake happen twice?
-3. **Trust:** were my predictions right? Where should I loosen or tighten?
+The checks we had worked as intended, but one was missing. We hit some trouble with jittering movement, and an acceptance check on smooth movement could have caught it during development. We ended up fixing the code and expanding the harness.
+
+2. **Harness:** what went wrong that a test or a written rule could have caught?
+The uneven mouse turning. Discussing it helped me to understand what was happening, and we ended up expanding the test coverage.
+
+The boost. I could not figure out why the input did not affect the movement. I had forgotten to add the new field to the messages exchanged between client and server, and nothing caught it: every test still passed.
+
+3. **Trust:** were my predictions right? Where can I watch Claude less next time, and where more?
+Only the first prediction, about jitter when moving the camera, was on point: we had to iterate a few times to get things in a good state. The other two parts were implemented correctly.
+
+Less on module boundaries, more on how movement feels.
+
 4. **Understanding:** can I find any behaviour in about a minute?
+Not at first. As suggested, I implemented a small addition, a boost on Left Shift, and extended the test coverage. I struggled to understand how an input travels from client to server and back. However, I could track the chain of calls from `dead_reckoning.cpp` to `messages.cpp` to `step.cpp`, and this helped me to grasp the overall generated code.
 
 Then change **one** thing in the harness and write it here.
+
+Add a check, as a build failure or a runtime validation, that detects when someone changes what client and server exchange without updating the messages. For example, adding or removing a field on `Input` or `Ship`. Not added yet: we discuss how to do it first.
 
 ## Milestone briefs (Claude writes, newest first)
 
