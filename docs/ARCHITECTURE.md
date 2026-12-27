@@ -18,12 +18,14 @@ The game is a function: `step(state, inputs) -> state`, run 60 times a second. T
 | `server` | The authoritative sim, connected players, snapshots | Rendering |
 | `render` | GPU resources, drawing a view of the state | Network, game rules |
 | `client` | Window, input, prediction, interpolation, HUD | Server internals |
+| `app` | The `main()` functions: which modules a program starts, and how they are linked up | Nothing, but it holds no game logic |
 
 ## Dependency rule
 
 Arrows point at what a module may include. Nothing points back up.
 
 ```
+app     -> everything; nothing includes app
 client  -> render, net, sim, world
 server  -> net, sim, world
 render  -> sim (read only), world

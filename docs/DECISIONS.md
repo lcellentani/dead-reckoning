@@ -2,8 +2,6 @@
 
 Newest last. Each entry: what we chose, why, what we gave up, and what would change our mind. Keep each one under ten lines. When a decision is replaced, mark the old entry "Replaced by N" and leave it in place.
 
-Entry 5 is still a proposal. Ludo confirms or changes it before M1.
-
 ## 1. C++20 for a Windows client and a Windows/Linux headless server
 
 - **Choice:** clang, CMake, Ninja. The Linux server builds and runs in WSL2.
@@ -30,7 +28,7 @@ Entry 5 is still a proposal. Ludo confirms or changes it before M1.
 - **Gave up:** railgun-style weapons in the first version.
 - **Change if:** playtests need an instant-hit weapon.
 
-## 5. Levels are convex cells joined by portals (proposed)
+## 5. Levels are convex cells joined by portals
 
 - **Why:** it fits tunnels and rooms, makes collision local to a cell and its neighbours, and gives visibility almost for free. Cells can be written by hand in a text file.
 - **Gave up:** arbitrary meshes from a 3D modelling tool.
@@ -60,3 +58,21 @@ Entry 5 is still a proposal. Ludo confirms or changes it before M1.
 
 - **Why:** it is small and central to how flight feels.
 - **Gave up:** a physics engine such as Jolt. No stacking, joints or debris that collides.
+
+## 10. An `app` module holds the programs
+
+- **Choice:** `app` contains only the `main()` functions. It may include every module, and nothing may include it.
+- **Why:** single-player runs a server and a client in one process, but neither module may include the other. Something above both has to start them.
+- **Gave up:** nothing much; one more module on the map. If logic starts to collect in `app`, it belongs elsewhere.
+
+## 11. The M0 camera is a placeholder ship in `sim`
+
+- **Choice:** the camera follows a ship that `sim::step` moves. Input goes over the link and the view comes back in snapshots.
+- **Why:** a camera moved by the client alone would leave the sim and the messages carrying nothing real.
+- **Gave up:** instant controls until M2 adds prediction. M0 and M1 fly with whatever latency the link is set to, zero by default.
+
+## 12. Shaders are compiled by the Windows SDK's `dxc`; the client is Direct3D 12 only
+
+- **Why:** the SDK is already required to build on Windows, so this adds no dependency. SDL's GPU API does not compile HLSL itself.
+- **Gave up:** the SDL Vulkan and Metal backends, so no Linux or macOS client.
+- **Change if:** a client is wanted on another platform. Then look at SDL_shadercross.
