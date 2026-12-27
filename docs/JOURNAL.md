@@ -6,7 +6,10 @@ Where will the agent fail or need me? Two or three guesses. Mark them right or w
 
 | Milestone | Prediction | Right? |
 | --- | --- | --- |
-| M0 | | |
+| M0 | Validating if moving the camera doesn't present artifacts such as jittering | |
+| M0 | Properly enforcing architecture rule and ensure everything respects boundaries | |
+| M0 | Design and implement the module that sits between sim and render because I may not be able to properly communicate and explain my idea | |
+
 
 ## Interventions (Ludo writes the first three columns)
 
