@@ -1,0 +1,74 @@
+#include "net/messages.h"
+
+#include <doctest/doctest.h>
+
+#include <cstddef>
+#include <limits>
+
+using namespace dr;
+
+namespace {
+
+net::Snapshot two_ship_snapshot() {
+    net::Snapshot snapshot;
+    snapshot.state.tick = 123'456;
+    snapshot.state.ships[1] = {.active = true, .position = {1.0f, -2.0f, 3.5f}};
+    snapshot.state.ships[6] = {.active = true, .orientation = {0.5f, 0.5f, -0.5f, 0.5f}};
+    snapshot.own_ship = 6;
+    return snapshot;
+}
+
+}  // namespace
+
+TEST_CASE("an input survives the trip") {
+    const sim::Input sent{.tick = 0x01020304, .move = {0.25f, -1.0f, 0.0f}, .turn = {1.0f, 0.5f, -0.5f}};
+    const auto received = net::read_input(net::write_input(sent));
+    REQUIRE(received.has_value());
+    CHECK(received->tick == sent.tick);
+    CHECK(received->move == sent.move);
+    CHECK(received->turn == sent.turn);
+}
+
+TEST_CASE("a snapshot survives the trip, with free slots still free") {
+    const net::Snapshot sent = two_ship_snapshot();
+    const auto received = net::read_snapshot(net::write_snapshot(sent));
+    REQUIRE(received.has_value());
+    CHECK(received->state.tick == sent.state.tick);
+    CHECK(received->own_ship == 6);
+    CHECK(received->state.ships[1].position == sent.state.ships[1].position);
+    CHECK(received->state.ships[6].orientation == sent.state.ships[6].orientation);
+    CHECK_FALSE(received->state.ships[0].active);
+}
+
+TEST_CASE("a packet cut short at any point, or with extra bytes, is refused") {
+    const net::Packet whole = net::write_snapshot(two_ship_snapshot());
+    for (std::size_t size = 0; size < whole.size(); ++size) {
+        net::Packet cut = whole;
+        cut.resize(size);
+        CHECK_FALSE(net::read_snapshot(cut).has_value());
+    }
+    net::Packet longer = whole;
+    longer.push_back(std::byte{0});
+    CHECK_FALSE(net::read_snapshot(longer).has_value());
+}
+
+TEST_CASE("a packet of the wrong type is refused") {
+    CHECK_FALSE(net::read_input(net::write_snapshot(two_ship_snapshot())).has_value());
+    CHECK_FALSE(net::read_snapshot(net::write_input({})).has_value());
+}
+
+TEST_CASE("an input with NaN or infinity is refused") {
+    CHECK_FALSE(net::read_input(net::write_input({.move = {std::numeric_limits<float>::quiet_NaN(), 0.0f, 0.0f}})));
+    CHECK_FALSE(net::read_input(net::write_input({.turn = {0.0f, std::numeric_limits<float>::infinity(), 0.0f}})));
+}
+
+TEST_CASE("a ship index outside the state is refused") {
+    net::Snapshot snapshot = two_ship_snapshot();
+    snapshot.own_ship = sim::kMaxShips;
+    CHECK_FALSE(net::read_snapshot(net::write_snapshot(snapshot)).has_value());
+
+    net::Packet packet = net::write_snapshot(two_ship_snapshot());
+    // The first ship's index comes after the type, the tick, own_ship and the ship count.
+    packet.at(7) = std::byte{200};
+    CHECK_FALSE(net::read_snapshot(packet).has_value());
+}
