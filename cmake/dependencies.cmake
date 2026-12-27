@@ -13,3 +13,15 @@ FetchContent_Declare(doctest
     GIT_SHALLOW TRUE
     SYSTEM EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(glm doctest)
+
+if(WIN32)
+    # Static, so the game is one .exe with no DLL to copy next to it.
+    set(SDL_STATIC ON)
+    set(SDL_SHARED OFF)
+    FetchContent_Declare(SDL3
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+        GIT_TAG release-3.4.22
+        GIT_SHALLOW TRUE
+        SYSTEM EXCLUDE_FROM_ALL)
+    FetchContent_MakeAvailable(SDL3)
+endif()
