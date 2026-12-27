@@ -9,8 +9,9 @@ You need Git, CMake 3.28 or newer, Ninja and LLVM/clang. On Windows, also the Vi
 | To | Run |
 | --- | --- |
 | Build and test everything on Windows | `cmake --workflow --preset windows` |
+| The same, with Direct3D checking the renderer. Do this after changing `render` | `cmake --workflow --preset windows-debug` |
 | Build and test the headless parts on Linux | `cmake --workflow --preset linux` |
-| The same with sanitizers | `cmake --workflow --preset linux-asan`, then `linux-tsan` |
+| The Linux build with sanitizers | `cmake --workflow --preset linux-asan`, then `linux-tsan` |
 | Play | `build\windows\dead_reckoning.exe` |
 | Fly a fixed script and save a picture | `build\windows\dead_reckoning.exe --screenshot shot.png` |
 

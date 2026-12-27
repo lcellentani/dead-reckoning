@@ -75,7 +75,7 @@ Ludo will not catch your mistakes in a diff, so build the means to catch them yo
 - `sim`, `net` and `server` run headless, with no window or GPU, on Windows and on Linux (WSL2).
 - Warnings are errors. On Linux, tests also run under address, undefined-behaviour and thread sanitizers.
 - Network tests run a server and clients in one process over a fake link with configurable latency, jitter and loss.
-- The client can run a scripted input for N frames, save a screenshot and exit. Look at the screenshot after rendering changes.
+- The client can run a scripted input for N frames, save a screenshot and exit. Look at the screenshot after rendering changes, and run the `windows-debug` preset, which fails on any Direct3D warning.
 - When you fix a bug, first write the test that reproduces it.
 
 How the flight feels cannot be tested. Say when something needs Ludo's hands on the controls.

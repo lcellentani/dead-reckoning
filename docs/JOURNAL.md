@@ -17,6 +17,7 @@ Every time you step in before a milestone is finished.
 
 | Date | What made me step in | Worth it? | Harness change |
 | --- | --- | --- | --- |
+| 2026-12-27 | (Found by Claude, not an intervention.) The normal build hid a Direct3D warning | | `windows-debug` preset, with a test that fails on any Direct3D warning |
 | | | | |
 
 ## Retrospectives (20 minutes, after each milestone)

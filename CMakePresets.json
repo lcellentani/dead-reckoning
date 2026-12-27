@@ -18,6 +18,12 @@
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
     },
     {
+      "name": "windows-debug",
+      "displayName": "Windows, unoptimised, with Direct3D checking how we use it",
+      "inherits": "windows",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
       "name": "linux",
       "inherits": "base",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
@@ -37,12 +43,14 @@
   ],
   "buildPresets": [
     { "name": "windows", "configurePreset": "windows" },
+    { "name": "windows-debug", "configurePreset": "windows-debug" },
     { "name": "linux", "configurePreset": "linux" },
     { "name": "linux-asan", "configurePreset": "linux-asan" },
     { "name": "linux-tsan", "configurePreset": "linux-tsan" }
   ],
   "testPresets": [
     { "name": "windows", "configurePreset": "windows", "output": { "outputOnFailure": true }, "execution": { "jobs": 8 } },
+    { "name": "windows-debug", "configurePreset": "windows-debug", "output": { "outputOnFailure": true }, "execution": { "jobs": 8 } },
     { "name": "linux", "configurePreset": "linux", "output": { "outputOnFailure": true }, "execution": { "jobs": 8 } },
     { "name": "linux-asan", "configurePreset": "linux-asan", "output": { "outputOnFailure": true }, "execution": { "jobs": 8 } },
     { "name": "linux-tsan", "configurePreset": "linux-tsan", "output": { "outputOnFailure": true }, "execution": { "jobs": 8 } }
@@ -54,6 +62,14 @@
         { "type": "configure", "name": "windows" },
         { "type": "build", "name": "windows" },
         { "type": "test", "name": "windows" }
+      ]
+    },
+    {
+      "name": "windows-debug",
+      "steps": [
+        { "type": "configure", "name": "windows-debug" },
+        { "type": "build", "name": "windows-debug" },
+        { "type": "test", "name": "windows-debug" }
       ]
     },
     {
