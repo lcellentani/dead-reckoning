@@ -1,0 +1,4 @@
+# clangd finds the include paths in compile_commands.json, which CMake writes in the build folder.
+# Run `cmake --workflow --preset windows` once, or every include is marked as an error.
+CompileFlags:
+  CompilationDatabase: build/windows
