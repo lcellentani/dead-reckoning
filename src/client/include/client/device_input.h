@@ -16,7 +16,7 @@ struct DeviceInput {
 // Call once per frame.
 void collect_events(DeviceInput& devices);
 
-// Call once per tick. Uses up the collected mouse motion.
-sim::Input take_input(DeviceInput& devices);
+// Call once per tick. Uses up this tick's share of the mouse motion; the arguments are as in take_mouse_motion().
+sim::Input take_input(DeviceInput& devices, int ticks_due, float fraction);
 
 }  // namespace dr::client

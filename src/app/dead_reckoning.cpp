@@ -40,8 +40,8 @@ void play(client::Window& window, render::Renderer& renderer, app::LocalGame& ga
         if (devices.quit_requested) {
             return;
         }
-        for (int i = tick_clock.advance(frame_seconds); i > 0; --i) {
-            game.tick(client::take_input(devices));
+        for (int ticks_due = tick_clock.advance(frame_seconds); ticks_due > 0; --ticks_due) {
+            game.tick(client::take_input(devices, ticks_due, tick_clock.fraction()));
         }
         // There is nothing to show until the first snapshot arrives.
         if (game.scenes().latest) {

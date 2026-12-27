@@ -4,6 +4,8 @@
 
 #include <glm/common.hpp>
 
+#include "client/mouse_motion.h"
+
 namespace dr::client {
 
 namespace {
@@ -32,10 +34,9 @@ void collect_events(DeviceInput& devices) {
     }
 }
 
-sim::Input take_input(DeviceInput& devices) {
+sim::Input take_input(DeviceInput& devices, int ticks_due, float fraction) {
     // Screen Y points down and turning is positive to the left, so both signs flip.
-    const glm::vec2 mouse_turn = -devices.mouse_motion * kMouseSensitivity;
-    devices.mouse_motion = glm::vec2{0.0f};
+    const glm::vec2 mouse_turn = -take_mouse_motion(devices.mouse_motion, ticks_due, fraction) * kMouseSensitivity;
 
     sim::Input input;
     input.move.x = key_axis(SDL_SCANCODE_A, SDL_SCANCODE_D);
