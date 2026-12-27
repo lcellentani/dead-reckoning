@@ -8,13 +8,13 @@ Each milestone ends with something Ludo can run. The checks for M2 and M3 are dr
 
 One thin line through every module.
 
-- [ ] A window shows one lit room, and a free camera moves in it.
-- [ ] `sim::step` runs at a fixed 60 Hz, separate from the frame rate.
-- [ ] Client and server run in one process and exchange real messages through the fake link.
-- [ ] One command builds everything on Windows; one builds the server and tests on Linux.
-- [ ] Headless tests run with one command on both systems, and under sanitizers on Linux.
-- [ ] One command runs the client on scripted input and saves a screenshot.
-- [ ] The dependency rule is enforced by CMake targets.
+- [x] A window shows one lit room, and a free camera moves in it.
+- [x] `sim::step` runs at a fixed 60 Hz, separate from the frame rate.
+- [x] Client and server run in one process and exchange real messages through the fake link.
+- [x] One command builds everything on Windows; one builds the server and tests on Linux.
+- [x] Headless tests run with one command on both systems, and under sanitizers on Linux.
+- [x] One command runs the client on scripted input and saves a screenshot.
+- [x] The dependency rule is enforced by CMake targets.
 
 ## M1: Flight
 
