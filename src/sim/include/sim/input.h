@@ -5,7 +5,8 @@
 
 namespace dr::sim {
 
-// One player's controls for one tick. Each axis is -1..1, where 1 is full speed.
+// One player's controls for one tick. Each axis is -1..1, where 1 is full speed along that axis. The axes
+// are limited separately, so using several at once is faster than using one.
 struct Input {
     // The client's own tick number. It only orders one client's inputs; it is not the server's tick.
     std::uint32_t tick = 0;

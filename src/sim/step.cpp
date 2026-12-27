@@ -10,6 +10,8 @@ namespace dr::sim {
 
 namespace {
 
+// Both are per axis, and axes add up: moving forward and sideways at once is 1.41 times as fast as moving forward, and
+// all three axes together 1.73 times. Whether to keep that is a decision for M1.
 constexpr float kMoveSpeed = 6.0f;  // m/s
 constexpr float kTurnSpeed = 2.5f;  // rad/s
 
