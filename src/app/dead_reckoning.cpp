@@ -54,11 +54,14 @@ void play(client::Window& window, render::Renderer& renderer, app::LocalGame& ga
 
         const float fraction_before = tick_clock.fraction();
         const int ticks_due = tick_clock.advance(frame_seconds);
-        const client::MotionPerTick motion =
+        const client::DividedMotion motion =
             client::divide_mouse_motion(devices.mouse, fraction_before, ticks_due, tick_clock.fraction());
+        devices.mouse = motion.remaining;
         for (int i = 0; i < ticks_due; ++i) {
             const glm::vec2 mouse_counts = i == 0 ? motion.first : motion.others;
-            game.tick(client::make_input(key_turn, devices.keys, mouse_counts, settings), settings);
+            const client::ControlsTick controls = client::make_input(key_turn, devices.keys, mouse_counts, settings);
+            key_turn = controls.key_turn;
+            game.tick(controls.input, settings);
         }
         // There is nothing to show until the first snapshot arrives.
         if (game.scenes().latest) {

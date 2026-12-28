@@ -58,8 +58,7 @@ TEST_CASE("forward, strafe, slide, roll and a turn key held together all reach t
         push_key(key, true);
     }
     client::collect_events(devices, *dummy.window);
-    client::KeyTurn key_turn;
-    const sim::Input input = client::make_input(key_turn, devices.keys, {}, {});
+    const sim::Input input = client::make_input({}, devices.keys, {}, {}).input;
     CHECK(input.move == glm::vec3{1.0f, 1.0f, -1.0f});
     CHECK(input.turn.x == 0.0f);
     CHECK(input.turn.y > 0.0f);
@@ -67,7 +66,7 @@ TEST_CASE("forward, strafe, slide, roll and a turn key held together all reach t
 
     push_key(SDL_SCANCODE_D, false);
     client::collect_events(devices, *dummy.window);
-    CHECK(client::make_input(key_turn, devices.keys, {}, {}).move == glm::vec3{0.0f, 1.0f, -1.0f});
+    CHECK(client::make_input({}, devices.keys, {}, {}).input.move == glm::vec3{0.0f, 1.0f, -1.0f});
 }
 
 TEST_CASE("the mouse is captured with the focus, and losing the focus lets go of everything") {
@@ -91,8 +90,7 @@ TEST_CASE("the mouse is captured with the focus, and losing the focus lets go of
     push_focus(false);
     client::collect_events(devices, *dummy.window);
     CHECK_FALSE(dummy.window->mouse_captured());
-    client::KeyTurn key_turn;
-    CHECK(client::make_input(key_turn, devices.keys, devices.mouse.this_frame, {}) == sim::Input{});
+    CHECK(client::make_input({}, devices.keys, devices.mouse.this_frame, {}).input == sim::Input{});
 }
 
 TEST_CASE("a tuning key works once per press") {

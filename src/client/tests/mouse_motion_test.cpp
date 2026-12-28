@@ -33,6 +33,7 @@ TEST_CASE("a mouse moving at constant speed gives every tick the same motion, at
             const float before = clock.fraction();
             const int ticks_due = clock.advance(seconds);
             const auto motion = client::divide_mouse_motion(mouse, before, ticks_due, clock.fraction());
+            mouse = motion.remaining;
             for (int i = 0; i < ticks_due; ++i) {
                 const float counts = i == 0 ? motion.first.x : motion.others.x;
                 CHECK(counts == doctest::Approx(kMotionPerTick).epsilon(0.001));
@@ -48,8 +49,8 @@ TEST_CASE("a mouse moving at constant speed gives every tick the same motion, at
 TEST_CASE("when the hand stops, the next tick takes all that is left") {
     client::MouseMotion mouse{.this_frame = {10.0f, 0.0f}};
     // The frame ends almost at the end of the second tick.
-    client::divide_mouse_motion(mouse, 0.0f, 1, 0.99f);
+    mouse = client::divide_mouse_motion(mouse, 0.0f, 1, 0.99f).remaining;
     CHECK(mouse.waiting.x > 4.9f);
-    client::divide_mouse_motion(mouse, 0.99f, 1, 0.98f);
+    mouse = client::divide_mouse_motion(mouse, 0.99f, 1, 0.98f).remaining;
     CHECK(mouse.waiting.x == 0.0f);
 }

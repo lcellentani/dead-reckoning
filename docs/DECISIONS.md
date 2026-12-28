@@ -147,9 +147,11 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Why:** one fixed lamp cannot light a level this size, and nobody has designed lighting yet.
 - **Change if:** M3's projectiles light the tunnel (decision 7), or M4 designs a level.
 
-## 23. `sim` functions take a copy and return the changed one
+## 23. Functions with a result do not also change their arguments
 
 - **Choice:** `ship = turn_ship(ship, input)`, not `turn_ship(ship, input)` with a reference. `step` does the same with the whole `GameState`.
+- **With two results:** return a small named struct. `make_input` returns the `Input` and the `KeyTurn` for the next tick, and `divide_mouse_motion` the motion per tick and what remains. Ludo chose this over splitting `make_input` in two: calling the halves in the wrong order would build, and make the keys a tick late.
+- **Not covered:** functions that return nothing, such as `send_input`, clearly exist to change something. So does `add_player`, which only returns whether it worked. Reading from a `ByteReader` moves it on, as with any stream.
 - **Why:** the call shows what changes. For `step` it is also needed: in M2 the client keeps old states and replays inputs on them, so a tick must not damage the state it starts from.
-- **The trap:** forgetting the assignment would do nothing. The functions are `[[nodiscard]]`, so that does not build.
+- **The trap:** forgetting the assignment would do nothing. The functions are `[[nodiscard]]`, so that does not build. With two results, the compiler cannot tell that one was not stored.
 - **Change if:** the state grows so large that the copies show up in a profile.

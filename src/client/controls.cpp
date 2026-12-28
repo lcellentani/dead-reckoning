@@ -22,7 +22,8 @@ float axis(bool negative, bool positive) {
 
 }  // namespace
 
-sim::Input make_input(KeyTurn& key_turn, const HeldKeys& keys, glm::vec2 mouse_counts, const PlayerSettings& settings) {
+ControlsTick make_input(KeyTurn key_turn, const HeldKeys& keys, glm::vec2 mouse_counts,
+                        const PlayerSettings& settings) {
     constexpr float kDt = static_cast<float>(sim::kTickSeconds);
 
     const glm::vec3 wanted =
@@ -41,9 +42,11 @@ sim::Input make_input(KeyTurn& key_turn, const HeldKeys& keys, glm::vec2 mouse_c
     const glm::vec3 mouse_angle{pitch_sign * mouse_counts.y * settings.mouse_pitch,
                                 -mouse_counts.x * settings.mouse_yaw, 0.0f};
 
-    return {.move = {axis(keys.left, keys.right), axis(keys.down, keys.up), axis(keys.forward, keys.backward)},
-            .turn = key_turn.speed + mouse_angle / kDt,
-            .auto_level = settings.auto_level};
+    const sim::Input input{
+        .move = {axis(keys.left, keys.right), axis(keys.down, keys.up), axis(keys.forward, keys.backward)},
+        .turn = key_turn.speed + mouse_angle / kDt,
+        .auto_level = settings.auto_level};
+    return {.input = input, .key_turn = key_turn};
 }
 
 }  // namespace dr::client

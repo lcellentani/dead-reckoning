@@ -30,7 +30,9 @@ struct Player {
     // Returns how far the ship turned in this tick, in radians.
     float tick(glm::vec2 mouse_counts = glm::vec2{0.0f}) {
         const glm::quat before = state.ships[0].orientation;
-        state = sim::step(state, {client::make_input(key_turn, keys, mouse_counts, settings)}, {});
+        const client::ControlsTick controls = client::make_input(key_turn, keys, mouse_counts, settings);
+        key_turn = controls.key_turn;
+        state = sim::step(state, {controls.input}, {});
         const glm::quat change = glm::inverse(before) * state.ships[0].orientation;
         return 2.0f * std::asin(glm::length(glm::vec3{change.x, change.y, change.z}));
     }
@@ -59,6 +61,7 @@ Swipe swipe_right(double frames_per_second, double seconds) {
         const float before = clock.fraction();
         const int ticks_due = clock.advance(1.0 / frames_per_second);
         const auto motion = client::divide_mouse_motion(mouse, before, ticks_due, clock.fraction());
+        mouse = motion.remaining;
         for (int i = 0; i < ticks_due; ++i) {
             const float turned = player.tick(i == 0 ? motion.first : motion.others);
             swipe.ticks_until_still += !moving && turned > 0.0f;
@@ -84,14 +87,13 @@ TEST_CASE("the same mouse distance gives the same angle, at any frame rate and h
 }
 
 TEST_CASE("mouse pitch and yaw have their own sensitivity, and pitch can be inverted") {
-    client::KeyTurn key_turn;
     client::PlayerSettings settings{.mouse_yaw = 0.001f, .mouse_pitch = 0.003f};
     // Right and towards the player.
-    const glm::vec3 turn = client::make_input(key_turn, {}, {1.0f, 1.0f}, settings).turn;
+    const glm::vec3 turn = client::make_input({}, {}, {1.0f, 1.0f}, settings).input.turn;
     CHECK(turn.y == doctest::Approx(-0.001f * 60.0f));
     CHECK(turn.x == doctest::Approx(-0.003f * 60.0f));
     settings.invert_mouse_pitch = true;
-    const glm::vec3 inverted = client::make_input(key_turn, {}, {1.0f, 1.0f}, settings).turn;
+    const glm::vec3 inverted = client::make_input({}, {}, {1.0f, 1.0f}, settings).input.turn;
     CHECK(inverted.y == turn.y);
     CHECK(inverted.x == -turn.x);
 }
@@ -119,7 +121,6 @@ TEST_CASE("after a turn or roll key is released, the ship stops within 0.15 s an
 }
 
 TEST_CASE("the auto-level switch reaches the input") {
-    client::KeyTurn key_turn;
-    CHECK_FALSE(client::make_input(key_turn, {}, {}, {}).auto_level);
-    CHECK(client::make_input(key_turn, {}, {}, {.auto_level = true}).auto_level);
+    CHECK_FALSE(client::make_input({}, {}, {}, {}).input.auto_level);
+    CHECK(client::make_input({}, {}, {}, {.auto_level = true}).input.auto_level);
 }

@@ -30,7 +30,14 @@ struct KeyTurn {
     glm::vec3 speed{0.0f};  // rad/s, as sim::Input::turn
 };
 
-// What the player asks for in one tick. Call it exactly once per tick, because it also moves `key_turn` on by one.
-sim::Input make_input(KeyTurn& key_turn, const HeldKeys& keys, glm::vec2 mouse_counts, const PlayerSettings& settings);
+struct ControlsTick {
+    sim::Input input;
+    // Pass this to make_input for the next tick. If it is dropped, the keys never reach their full turning speed.
+    KeyTurn key_turn;
+};
+
+// What the player asks for in one tick. `key_turn` is the one that came out of the tick before.
+[[nodiscard]] ControlsTick make_input(KeyTurn key_turn, const HeldKeys& keys, glm::vec2 mouse_counts,
+                                      const PlayerSettings& settings);
 
 }  // namespace dr::client
