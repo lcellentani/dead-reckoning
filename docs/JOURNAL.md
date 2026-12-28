@@ -91,7 +91,7 @@ Added by the `milestone-brief` skill.
 **Weak spots**
 
 - No person has flown this build yet. The tests cover the numbers, not the feel.
-- Capturing the mouse was tested with SDL's dummy window only. The cursor hiding in a real window has not been seen.
+- Capturing the mouse is tested with SDL's dummy window only. Ludo checked it by hand in the real one on 2026-12-28.
 - The sharp corner turns up, not sideways. That is what closes the loop. It may be more disorienting than a flat one.
 - The straight tunnel follows from the curve's radius, so the two lengths cannot be chosen apart.
 - Everything is drawn every frame, seen or not. That is fine for 74 cells, and portals are ready for skipping.

@@ -40,7 +40,7 @@ The numbers are the starting defaults, with drag at 2.9 per second and the mouse
 - [x] The ship stops turning within two ticks of the last mouse motion.
 - [x] Mouse sensitivity can be set separately for pitch and yaw, and mouse pitch can be inverted.
 - [x] Forward, strafe, slide, roll and one more key held together all reach `sim`.
-- [ ] The game captures the mouse and hides the cursor when its window gains focus, and gives both back when it loses focus.
+- [x] The game captures the mouse and hides the cursor when its window gains focus, and gives both back when it loses focus.
 - [x] When the window loses focus with keys held, the ship glides to a stop as if they had been released.
 
 **Level**
