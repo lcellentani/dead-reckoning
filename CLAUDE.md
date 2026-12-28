@@ -62,7 +62,7 @@ Rules for all code:
 
 - The C++ namespace is `dr`, with one nested namespace per module: `dr::sim`, `dr::net`.
 - Prefer plain structs and free functions. Use a class only to protect an invariant or own a resource.
-- Data flow is visible at the call site: pass inputs in, return outputs. No globals, singletons or hidden registration.
+- Data flow is visible at the call site: pass inputs in, return outputs. A function that returns a result does not also change its arguments. If it has two results, it returns both in a named struct. The exception is a function whose name says what it changes, such as `add_player` or `read_u8`. No globals, singletons or hidden registration.
 - One concept per file, named after the concept. Someone guessing the filename should guess right.
 - One name per concept everywhere: code, docs, logs, UI. The glossary is in `docs/ARCHITECTURE.md`.
 - No abstraction before its second real use. No template metaprogramming.
