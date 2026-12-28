@@ -59,9 +59,9 @@ TEST_CASE("on a bad network the camera still gets there, and never jumps backwar
         CHECK(latest_camera(game).z <= previous);
         previous = latest_camera(game).z;
     }
-    // Five seconds at 25 m/s, less the 8.6 m that the launch costs, give or take a few ticks lost on the way.
-    CHECK(start - previous > 113.0f);
-    CHECK(start - previous < 121.0f);
+    // Five seconds at 29 m/s, less the 11.6 m that the launch costs, give or take a few ticks lost on the way.
+    CHECK(start - previous > 130.0f);
+    CHECK(start - previous < 138.0f);
 }
 
 TEST_CASE("the same script gives the same flight every time") {
@@ -112,7 +112,7 @@ TEST_CASE("at constant speed the camera moves and turns evenly at any frame rate
             // The first few frames have only one Scene to show, so the camera has not started moving yet.
             if (frame > 10) {
                 const double moved = glm::distance(position, previous_position);
-                worst_metres = std::max(worst_metres, std::abs(moved - 25.0 * seconds));
+                worst_metres = std::max(worst_metres, std::abs(moved - 29.0 * seconds));
                 const double turned = std::asin(glm::length(glm::cross(nose, previous_nose)));
                 worst_radians = std::max(worst_radians, std::abs(turned - kTurnSpeed * seconds));
             }

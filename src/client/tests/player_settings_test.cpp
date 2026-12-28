@@ -12,8 +12,8 @@ TEST_CASE("every tuning key changes its own value, and one key restores the defa
                                         Adjustment::MousePitchDown, Adjustment::ToggleAutoLevel}) {
         client::adjust(adjustment, flight, settings);
     }
-    CHECK(flight.top_speed == doctest::Approx(26.0f));
-    CHECK(flight.drag == doctest::Approx(2.8f));
+    CHECK(flight.top_speed == doctest::Approx(sim::Flight{}.top_speed + 1.0f));
+    CHECK(flight.drag == doctest::Approx(sim::Flight{}.drag - 0.1f));
     CHECK(settings.mouse_yaw > client::PlayerSettings{}.mouse_yaw);
     CHECK(settings.mouse_pitch < client::PlayerSettings{}.mouse_pitch);
 

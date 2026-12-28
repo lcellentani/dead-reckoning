@@ -27,10 +27,10 @@ struct Ship {
 // always knows the values the server uses. Prediction will need that in M2.
 struct Flight {
     // Straight ahead, m/s. The other directions are fractions of it: see flight.h.
-    float top_speed = 25.0f;
+    float top_speed = 29.0f;
     // Per second. A high drag means a quick launch and a short glide, and a low one the opposite. The glide after full
     // speed is about top_speed / drag metres.
-    float drag = 2.9f;
+    float drag = 2.5f;
 
     bool operator==(const Flight&) const = default;
 };

@@ -30,8 +30,8 @@ TEST_CASE("the meter measures the glide that the roadmap asks for") {
     fly(state, meter, {0.0f, 0.0f, -1.0f}, 300);
     CHECK(meter.glide_metres == 0.0f);
     fly(state, meter, {}, 120);
-    CHECK(meter.glide_metres == doctest::Approx(8.2f).epsilon(0.05));
-    CHECK(meter.glide_seconds == doctest::Approx(1.35f).epsilon(0.05));
+    CHECK(meter.glide_metres == doctest::Approx(11.1f).epsilon(0.05));
+    CHECK(meter.glide_seconds == doctest::Approx(1.57f).epsilon(0.05));
 
     // A touch of thrust on the way starts over, and the old measurement stays until the new glide ends.
     const float before = meter.glide_metres;
@@ -50,7 +50,7 @@ TEST_CASE("the velocity marker shows in every direction, fades out as the ship s
     CHECK(visible({5.0f, 0.0f, 0.0f}, true) == 1.0f);
     CHECK(visible({0.0f, 0.0f, 5.0f}, true) == 1.0f);
     CHECK(visible({0.0f, 0.0f, -5.0f}, false) == 0.0f);
-    CHECK(visible({0.0f, 0.0f, -1.5f}, true) == doctest::Approx(0.5f));
+    CHECK(visible({0.0f, 0.0f, -1.74f}, true) == doctest::Approx(0.5f));
     CHECK(visible({0.0f, 0.0f, -0.4f}, true) == 0.0f);
 }
 

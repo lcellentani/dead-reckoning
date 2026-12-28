@@ -9,8 +9,8 @@ namespace dr::client {
 // What this player can set for themselves. The server knows nothing about it.
 struct PlayerSettings {
     // Radians per count of mouse motion.
-    float mouse_yaw = glm::radians(0.047f);
-    float mouse_pitch = glm::radians(0.047f);
+    float mouse_yaw = glm::radians(0.052f);
+    float mouse_pitch = glm::radians(0.052f);
     // Off: moving the mouse forward raises the nose.
     bool invert_mouse_pitch = false;
     bool auto_level = false;

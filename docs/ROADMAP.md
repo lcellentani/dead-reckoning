@@ -22,13 +22,13 @@ A ship flies through a small test level with full six degrees of freedom.
 
 Ludo drafted these checks (commit `317fc6b`), flew a throwaway version to find the numbers (branch `try-flight`, not to be merged), and agreed the cuts with Claude, who rewrote the list. What was cut is under "Parked checks".
 
-The numbers are the starting defaults, with drag at 2.9 per second and the mouse at 0.047 degrees per count. If tuning changes one, change it here in the same commit. The ship collides as a sphere 2 m across. "Stopped" means below 2% of forward top speed.
+The numbers are the starting defaults, with drag at 2.5 per second and the mouse at 0.052 degrees per count. Ludo chose them by flying the finished level; the throwaway had led to 25 m/s, 2.9 and 0.047. If tuning changes one, change it here in the same commit. The ship collides as a sphere 2 m across. "Stopped" means below 2% of forward top speed.
 
 **Movement**, each measured by a headless test, within 5%
 
-- [x] Forward top speed is 25 m/s. Strafe and slide reach 80% of it, reverse 65%.
-- [x] From rest at full forward thrust, the ship reaches half its top speed in 0.24 s and 90% in 0.8 s.
-- [x] Released at full forward speed, it stops in 1.35 s after gliding 8.2 m, then comes to a complete rest.
+- [x] Forward top speed is 29 m/s. Strafe and slide reach 80% of it, reverse 65%.
+- [x] From rest at full forward thrust, the ship reaches half its top speed in 0.28 s and 90% in 0.92 s.
+- [x] Released at full forward speed, it stops in 1.57 s after gliding 11.1 m, then comes to a complete rest.
 - [x] Axes add up: forward, strafe and slide together reach 1.5 times the forward top speed.
 - [x] Turning the nose during a glide does not change the direction of the glide.
 - [x] After a turn or roll key is released, the ship stops turning within 0.15 s and never swings back.

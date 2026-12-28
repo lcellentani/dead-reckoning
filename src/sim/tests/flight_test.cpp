@@ -45,18 +45,18 @@ float degrees_off_level(const sim::GameState& state) {
 
 }  // namespace
 
-TEST_CASE("top speed is 25 m/s ahead, 80% of that sideways and up and down, and 65% in reverse") {
-    CHECK(top_speed_with({0.0f, 0.0f, -1.0f}) == doctest::Approx(25.0f).epsilon(0.01));
-    CHECK(top_speed_with({1.0f, 0.0f, 0.0f}) == doctest::Approx(20.0f).epsilon(0.01));
-    CHECK(top_speed_with({0.0f, -1.0f, 0.0f}) == doctest::Approx(20.0f).epsilon(0.01));
-    CHECK(top_speed_with({0.0f, 0.0f, 1.0f}) == doctest::Approx(16.25f).epsilon(0.01));
+TEST_CASE("top speed is 29 m/s ahead, 80% of that sideways and up and down, and 65% in reverse") {
+    CHECK(top_speed_with({0.0f, 0.0f, -1.0f}) == doctest::Approx(29.0f).epsilon(0.01));
+    CHECK(top_speed_with({1.0f, 0.0f, 0.0f}) == doctest::Approx(23.2f).epsilon(0.01));
+    CHECK(top_speed_with({0.0f, -1.0f, 0.0f}) == doctest::Approx(23.2f).epsilon(0.01));
+    CHECK(top_speed_with({0.0f, 0.0f, 1.0f}) == doctest::Approx(18.85f).epsilon(0.01));
 }
 
 TEST_CASE("axes add up: all three together reach 1.5 times the forward top speed") {
-    CHECK(top_speed_with({1.0f, 1.0f, -1.0f}) == doctest::Approx(1.5f * 25.0f).epsilon(0.05));
+    CHECK(top_speed_with({1.0f, 1.0f, -1.0f}) == doctest::Approx(1.5f * 29.0f).epsilon(0.05));
 }
 
-TEST_CASE("the launch: half of top speed in 0.24 s and 90% in 0.8 s") {
+TEST_CASE("the launch: half of top speed in 0.28 s and 90% in 0.92 s") {
     sim::GameState state = one_ship();
     double seconds_to_half = 0.0;
     double seconds_to_ninety = 0.0;
@@ -64,34 +64,34 @@ TEST_CASE("the launch: half of top speed in 0.24 s and 90% in 0.8 s") {
     for (int tick = 1; seconds_to_ninety == 0.0; ++tick) {
         REQUIRE(tick < kFiveSeconds);
         state = run_ticks(state, kForward, 1);
-        // Between two ticks, because one tick is already 7% of the first number.
+        // Between two ticks, because one tick is already 6% of the first number.
         const auto seconds_at = [&](float wanted) {
             return (tick - 1 + static_cast<double>((wanted - previous) / (speed(state) - previous))) *
                    sim::kTickSeconds;
         };
-        if (seconds_to_half == 0.0 && speed(state) >= 12.5f) {
-            seconds_to_half = seconds_at(12.5f);
+        if (seconds_to_half == 0.0 && speed(state) >= 14.5f) {
+            seconds_to_half = seconds_at(14.5f);
         }
-        if (speed(state) >= 22.5f) {
-            seconds_to_ninety = seconds_at(22.5f);
+        if (speed(state) >= 26.1f) {
+            seconds_to_ninety = seconds_at(26.1f);
         }
         previous = speed(state);
     }
-    CHECK(seconds_to_half == doctest::Approx(0.24).epsilon(0.05));
-    CHECK(seconds_to_ninety == doctest::Approx(0.8).epsilon(0.05));
+    CHECK(seconds_to_half == doctest::Approx(0.28).epsilon(0.05));
+    CHECK(seconds_to_ninety == doctest::Approx(0.92).epsilon(0.05));
 }
 
-TEST_CASE("the glide: 8.2 m in 1.35 s, and then complete rest") {
+TEST_CASE("the glide: 11.1 m in 1.57 s, and then complete rest") {
     sim::GameState state = run_ticks(one_ship(), kForward, kFiveSeconds);
     const glm::vec3 released_at = state.ships[0].position;
     int ticks = 0;
-    while (speed(state) >= 0.02f * 25.0f) {
+    while (speed(state) >= 0.02f * 29.0f) {
         state = run_ticks(state, {}, 1);
         ++ticks;
         REQUIRE(ticks < kFiveSeconds);
     }
-    CHECK(ticks * sim::kTickSeconds == doctest::Approx(1.35).epsilon(0.05));
-    CHECK(glm::distance(state.ships[0].position, released_at) == doctest::Approx(8.2f).epsilon(0.05));
+    CHECK(ticks * sim::kTickSeconds == doctest::Approx(1.57).epsilon(0.05));
+    CHECK(glm::distance(state.ships[0].position, released_at) == doctest::Approx(11.1f).epsilon(0.05));
 
     state = run_ticks(state, {}, sim::kTicksPerSecond);
     CHECK(state.ships[0].velocity == glm::vec3{0.0f});

@@ -79,9 +79,9 @@ world::Level wedge(float degrees) {
 
 TEST_CASE("a head-on hit bounces with 20% of the speed") {
     const world::Level level = big_room();
-    sim::GameState state = ship_at({0.0f, 0.0f, -28.8f}, {0.0f, 0.0f, -25.0f});
+    sim::GameState state = ship_at({0.0f, 0.0f, -28.8f}, {0.0f, 0.0f, -29.0f});
     state = run_ticks(state, kForward, 1, level);
-    CHECK(ship(state).velocity.z == doctest::Approx(5.0f).epsilon(0.02));
+    CHECK(ship(state).velocity.z == doctest::Approx(5.8f).epsilon(0.02));
     CHECK(ship(state).position.z == doctest::Approx(-29.0f).epsilon(0.001));
 }
 
@@ -115,7 +115,7 @@ TEST_CASE("a ship held against a wall still strafes at full speed") {
     const world::Level level = big_room();
     const sim::GameState state =
         run_ticks(ship_at({-28.0f, 0.0f, -29.0f}), {.move = {1.0f, 0.0f, -1.0f}}, 2 * kOneSecond, level);
-    CHECK(ship(state).velocity.x > 0.95f * sim::kSidewaysSpeed * 25.0f);
+    CHECK(ship(state).velocity.x > 0.95f * sim::kSidewaysSpeed * sim::Flight{}.top_speed);
 }
 
 TEST_CASE("joints in a flat wall and portals do not change the path") {
@@ -205,7 +205,7 @@ TEST_CASE("pushed into a corner of 30 degrees, a ship stays inside, gains no spe
     for (int tick = 0; tick < 5 * kOneSecond; ++tick) {
         state = run_ticks(state, into_corner, 1, level);
         CHECK(world::depth_inside(level, ship(state).position) > 0.95f * sim::kShipRadius);
-        CHECK(glm::length(ship(state).velocity) <= sim::kSidewaysSpeed * 25.0f + 0.001f);
+        CHECK(glm::length(ship(state).velocity) <= sim::kSidewaysSpeed * sim::Flight{}.top_speed + 0.001f);
     }
     const glm::vec3 before = ship(state).position;
     CHECK(glm::distance(ship(run_ticks(state, into_corner, 1, level)).position, before) < 0.001f);
@@ -227,9 +227,10 @@ TEST_CASE("10,000 random flights at twice the highest speed never leave the test
     float worst_overlap = 0.0f;
     for (int flight = 0; flight < 10'000; ++flight) {
         sim::GameState state = ship_at(starts[random() % starts.size()]);
-        state.flight.top_speed = 50.0f;
+        state.flight.top_speed *= 2.0f;
         // Every axis at full thrust gives 1.5 times the top speed.
-        state.ships[0].velocity = 75.0f * glm::normalize(random_vec3() + glm::vec3{0.0f, 1e-3f, 0.0f});
+        state.ships[0].velocity =
+            1.5f * state.flight.top_speed * glm::normalize(random_vec3() + glm::vec3{0.0f, 1e-3f, 0.0f});
         sim::Input input;
         for (int tick = 0; tick < 48; ++tick) {
             if (tick % 12 == 0) {

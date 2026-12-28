@@ -102,7 +102,7 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 
 ## 16. Flight is thrust against drag, with one drag value
 
-- **Choice:** velocity is pulled towards the speed the player asks for, along an exponential. Top speed 25 m/s and drag 2.9 per second. Ludo chose both by flying.
+- **Choice:** velocity is pulled towards the speed the player asks for, along an exponential. Top speed 29 m/s and drag 2.5 per second. Ludo chose both by flying the finished level. An empty room had led to 25 and 2.9, which is a shorter glide.
 - **Why:** one formula gives the fast launch, the glide and the stop. Velocity is in world space, so a glide keeps its direction while the nose turns: that is what feels heavy.
 - **Axes add up:** flying diagonally on three axes is 1.5 times as fast, as in Descent. It is a skill, not a bug.
 - **Gave up:** a launch and a glide that can be tuned apart. That would need a different drag with and without thrust.
@@ -134,6 +134,7 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 
 - **Choice:** `Input::turn` is in rad/s. The client softens turning by keys over about 0.1 s. `sim` only caps the speed, far above what a hand does.
 - **Why:** with a low cap, a fast flick turned the ship less far than a slow one. Any smoothing of the mouse makes aiming worse.
+- **One sensitivity by default:** pitch and yaw can differ, but Ludo tried it and it felt weird.
 - **Gave up:** a ship whose weight can be felt in its turning. Ludo tried a cap and felt nothing until it spoiled his flicks.
 
 ## 21. The HUD is data in the `Scene`, and `render` draws it with Dear ImGui
