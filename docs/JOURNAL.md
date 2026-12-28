@@ -47,7 +47,9 @@ Take 20 minutes after each milestone and answer four questions. Then change **on
 
 Less on flight and collision numbers, more on look and feel.
 
-**Understanding:**
+**Understanding:** Not in a minute. Given three things to find, I went straight to the right file for two of them, but finding the code and understanding it took longer than that. The third took me to where the velocity marker is drawn and not to where its fading is decided, partly because one name meant two things.
+
+The codebase is growing, so I need a good way to learn it without spending a lot of time reviewing every single line. Something to reflect on together next time.
 
 **One change to the harness:** Whenever we introduce a new feature, small or big, we assess whether it needs a small throwaway first, to nail the requirements and write good checks. Added to `CLAUDE.md` under "How we work" on 2026-12-29.
 
@@ -104,6 +106,7 @@ Added by the `milestone-brief` skill.
 - 20: the mouse asks for an exact angle, and only keys turn softly.
 - 21: the HUD is data in the `Scene`, and `render` draws it with Dear ImGui.
 - 22: the ship carries the light.
+- 23: functions with a result do not also change their arguments.
 
 **Weak spots**
 
