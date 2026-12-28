@@ -81,11 +81,11 @@ The numbers are the starting defaults, with drag at 2.5 per second and the mouse
 
 **Ludo judges**, with the velocity marker off, so that he goes by feel and not by the instrument
 
-- [ ] The ship feels like a heavy hovercraft on wet ice with massive, instantaneous thrusters: not a spaceship in a vacuum, and not a person running on a floor. The glide is what tells you it has mass.
-- [ ] Pressing right while flying left at full speed feels crisp and elastic, like bouncing off an invisible bungee cord.
-- [ ] Tapping strafe feels quick enough to dodge a shot.
-- [ ] Walls feel solid, and scraping along one does not spoil your aim.
-- [ ] Flying past close walls shows no jitter.
+- [x] The ship feels like a heavy hovercraft on wet ice with massive, instantaneous thrusters: not a spaceship in a vacuum, and not a person running on a floor. The glide is what tells you it has mass.
+- [x] Pressing right while flying left at full speed feels crisp and elastic, like bouncing off an invisible bungee cord.
+- [x] Tapping strafe feels quick enough to dodge a shot.
+- [x] Walls feel solid, and scraping along one does not spoil your aim.
+- [x] Flying past close walls shows no jitter.
 - [ ] He has flown every tunnel and room, and written down here which sizes, bends and obstacles feel right. They become the design rules for M4.
 
 ## Lab: netcode on a line
