@@ -12,6 +12,6 @@ namespace dr::sim {
 using ShipInputs = std::array<Input, kMaxShips>;
 
 // The state one tick later. Depends on nothing but its arguments.
-GameState step(const GameState& state, const ShipInputs& inputs, const world::Level& level);
+[[nodiscard]] GameState step(const GameState& state, const ShipInputs& inputs, const world::Level& level);
 
 }  // namespace dr::sim

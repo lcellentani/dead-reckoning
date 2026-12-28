@@ -15,9 +15,9 @@ inline constexpr float kSidewaysSpeed = 0.8f;
 inline constexpr float kMaxTurnSpeed = 20.5f;
 
 // Turns the ship around its own axes, then levels it if the input asks for that.
-Ship turn_ship(Ship ship, const Input& input);
+[[nodiscard]] Ship turn_ship(Ship ship, const Input& input);
 
 // One tick of thrust against drag. Changes the velocity only.
-Ship thrust_ship(Ship ship, const Input& input, const Flight& flight);
+[[nodiscard]] Ship thrust_ship(Ship ship, const Input& input, const Flight& flight);
 
 }  // namespace dr::sim
