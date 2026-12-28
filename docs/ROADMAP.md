@@ -18,54 +18,67 @@ One thin line through every module.
 
 ## M1: Flight
 
-A ship flies through a small tunnel level with full six degrees of freedom.
+A ship flies through a small test level with full six degrees of freedom.
 
-**Ludo writes these checks before M1 starts. Claude challenges them, but does not write them.** A good check can be answered yes or no by someone who was not in the conversation. Cover:
+Ludo drafted these checks (commit `317fc6b`), flew a throwaway version to find the numbers (branch `try-flight`, not to be merged), and agreed the cuts with Claude, who rewrote the list. What was cut is under "Parked checks".
 
-- [ ] Movement: acceleration is high at launch, then rapidly tapers into a terminal velocity
-- [ ] Movement: drag is proportional to your current velocity and your net acceleration shrinks as you speed up. Aim for three distinct feelings:
-* from0 to 50% speed: feels explosive and immediate; if you tap strafe to dodge a plasma bolt, the ship snaps out of the way almost instantly.
-* from 50% to 100% speed: as drag catches up to thrust, the acceleration flattens out; you feel like you're pushing through a thick medium—giving the ship a sense of weight and mass without making it feel slow.
-* on release: when you let go of the key, the ship glides forward roughly half a ship-length to a full ship-length before coming to rest; tt never stops on a dime.
-- [ ] Movement: forward thrust is the strongest.
-- [ ] Movement: reverse is noticeably weaker (roughly 60–75% of forward), which prevents players from comfortably backpedaling through entire levels.
-- [ ] Movement: strafe (Left/Right) and slide (Up/Down) are slightly snappier than reverse—usually around 75–90% of forward—because dodging sideways is the core defensive loop.
-- [ ] Movement: each translational axis (Forward, Strafe, Slide Up/Down) applies its own acceleration independently, and the resulting velocity vector is not clamped to the single-axis maximum speed.
-- [ ] Movement: when you release a thrust key, the ship does not drift forever; it decelerates smoothly to a dead stop within roughly 0.5 to 1.0 seconds.
-- [ ] Movement: when you release a rotate key, the ship should stop with a short settling window so that the crosshair doesn't overshoot when aiming
-- [ ] Movement: apply damping per axis in using exponential decay: velocity *= exp(-drag * dt).
-- [ ] Movement: there is a toggle that enable the "auto-level": if the player stops provindig roll input, the ship gently rolls back to align its local Up vector with the world's +Y axis; leaned slightly faster and more arcade-like, with a tighter camera and optional horizon-locking, making it feel a bit closer to an FPS in zero-G.
-- [ ] Movement: apply player rotation inputs as local-space incremental rotations: multiply the current orientation quaternion on the right by the delta rotation quaternion for that frame.
-- [ ] Movement: re-normalize the quaternion periodically to prevent floating-point drift.
-- [ ] Controls: mouse look bypasses OS pointer acceleration and frame-rate dependency (same physical mouse distance = same rotation angle at 60 FPS and 240 FPS).
-- [ ] Controls: Pitch (Y) and Yaw (X) sensitivity can be adjusted separately.
-- [ ] Controls: toggling `Invert Y` flips pitch cleanly for mouse and gamepad independently (so inverting a joystick/gamepad stick doesn't accidentally invert the mouse in menus or vice versa).
-- [ ] Controls: common multi-key chords used for "trichording" (e.g., W + D + Space + Q + Shift) register simultaneously without ghosting or dropping inputs.
-- [ ] Controls: capture the mouse when the game window acquires focus.
-- [ ] Controls: OS mouse icon is hidden when the game has captured the mouse.
-- [ ] Controls: release mouse capture when the game window loses focus. As a result, the ship should enter the decelerate phase as it thrust or rotation keys have been release.
-- [ ] Controls: players can seamlessly combine keyboard + mouse, dual-stick gamepad, or HOTAS/joystick without one device locking out the others.
-- [ ] Controls: support binding at least two inputs per action (e.g., Q/E and Mouse Wheel or extra mouse buttons for Roll).
-- [ ] Controls: attempting to bind an already-used key either warns the player or cleanly swaps/unbinds the previous action instead of silently triggering both.
-- [ ] Level: corridors are comfortably wider than the ship's collision diameter (maybe 3x or 4x) so players can strafe and dodge incoming fire without constantly scraping both walls.
-- [ ] Level: levels use vertical shafts, spiral ramps, and stacked rooms—never feeling like a flat 2D floor plan extruded upward.
-- [ ] Level: tight, high-speed tunnels regularly open into larger multi-tiered rooms (arenas) that give players room to circle-strafe, trichord, and read enemy positions.
-- [ ] Level: dead-end nooks, sharp acute corners, or overhanging struts are wide enough that the ship can always turn around or back out cleanly.
-- [ ] Level: distinct color palettes, lighting temperatures, or unique geometric props differentiate major zones so players know where they are even when flying upside down.
-- [ ] Collision: you should be able to roll freely right next to a wall without a wing or gun barrel snagging on geometry.
-- [ ] Collision: flying diagonally across flat walls composed of multiple adjacent triangles or portal segments produces zero micro-bounces, jitter, or sudden stops.
-- [ ] Collision: scraping the edge of a doorway or pillar gently pushes the ship into the opening rather than bringing velocity to zero.
-- [ ] Collision: when hitting a wall at an angle, only the velocity component perpendicular to the wall normal is removed (or gently reflected). The tangential component is preserved so the ship slides effortlessly along the surface.
-- [ ] Collision: pressing thrust directly into a wall while also strafing does not glue the ship in place; you continue to slide at full tangential speed.
-- [ ] Collision: head-on impacts produce a mild, predictable bounce back from the surface—just enough to give physical weight without violently throwing you across the room.
-- [ ] Collision: scraping a wall with your hull does not inject unwanted angular velocity (pitch/yaw/roll) into your ship. Your crosshair must stay steady on your target even while grinding along a corridor wall.
-- [ ] Collision: at maximum combined speed, the ship cannot clip through thin walls, doors, or sharp corners—even during a frame-rate drop.
-- [ ] Collision: getting pinned between two walls meeting at an acute angle (or between a closing door and a floor) resolves cleanly without jittering violently, exploding your velocity to infinity, or ejecting you outside the level geometry.
-- [ ] Collision: sliding doors never crush or trap the ship; either the door pushes the ship gently out of the threshold or reverses/pauses when obstructed.
-- [ ] Collision: colliding with enemies or other players in multiplayer transfers a crisp, mutual impulse so both ships bounce apart cleanly rather than overlapping or passing through each other.
-- [ ] Tuning: 
-- [ ] What only Ludo can judge: the "game feel" is a heavy hovercraft on wet ice with massive, instantaneous thrusters; not a spaceship in a vacuum, and not a person running on a floor
-- [ ] What only Ludo can judge: when you are flying left at full speed and press right, you aren't just stopping; you are combining your new thrust with the drag fighting your old velocity. That makes direction changes feel remarkably crisp and elastic—almost like bouncing off an invisible bungee cord
+The numbers are the starting defaults, with drag at 2.9 per second and the mouse at 0.047 degrees per count. If tuning changes one, change it here in the same commit. The ship collides as a sphere 2 m across. "Stopped" means below 2% of forward top speed.
+
+**Movement**, each measured by a headless test, within 5%
+
+- [ ] Forward top speed is 25 m/s. Strafe and slide reach 80% of it, reverse 65%.
+- [ ] From rest at full forward thrust, the ship reaches half its top speed in 0.24 s and 90% in 0.8 s.
+- [ ] Released at full forward speed, it stops in 1.35 s after gliding 8.2 m, then comes to a complete rest.
+- [ ] Axes add up: forward, strafe and slide together reach 1.5 times the forward top speed.
+- [ ] Turning the nose during a glide does not change the direction of the glide.
+- [ ] After a turn or roll key is released, the ship stops turning within 0.15 s and never swings back.
+- [ ] Auto-level can be switched on and off, and starts off. When on, with no roll input, a ship rolled by 90° is level with the world's +Y within 2 s without overshooting. It does nothing while the nose points straight up or down.
+
+**Controls**
+
+- [ ] The same mouse distance turns the ship by the same angle, within 1%, at 60 and 240 frames per second, and whether it takes 0.2 s or 1 s to turn 90°.
+- [ ] The ship stops turning within two ticks of the last mouse motion.
+- [ ] Mouse sensitivity can be set separately for pitch and yaw, and mouse pitch can be inverted.
+- [ ] Forward, strafe, slide, roll and one more key held together all reach `sim`.
+- [ ] The game captures the mouse and hides the cursor when its window gains focus, and gives both back when it loses focus.
+- [ ] When the window loses focus with keys held, the ship glides to a stop as if they had been released.
+
+**Level**
+
+- [ ] One test level forms a loop: small room (16 m), straight tunnel (8 m wide), medium arena (32 m) with columns, curved tunnel (12 m wide), large arena (56 m) with one big object, vertical shaft (10 m wide), tall room (24 m), tunnel with a sharp 90° corner (10 m wide), and back to the small room.
+- [ ] These sizes are set in one place, and changing one still gives a closed level.
+- [ ] A test flies the whole loop with scripted input.
+- [ ] A screenshot from inside each cell shows no hole (the clear colour is magenta).
+
+**Collision**
+
+- [ ] On hitting a wall, the ship keeps its speed along the wall and gets back 20% of its speed into the wall, so a head-on hit bounces a little and a glancing one slides.
+- [ ] Holding thrust straight into a wall, the ship comes to rest against it: after 1 s it moves less than 1 mm per tick.
+- [ ] Holding thrust into a wall while strafing along it, the ship reaches at least 95% of full strafe speed.
+- [ ] Sliding along a flat wall made of several faces, or flying through a portal, gives the same path as with one face or no portal, within 1 mm.
+- [ ] A ship whose centre is inside a doorway but whose hull clips the edge is pushed into the opening and gets through. A column's edge pushes it aside in the same way.
+- [ ] A collision never turns the ship.
+- [ ] 10,000 random flights at up to twice the highest speed never leave the level.
+- [ ] Pushed for 5 s into a corner where two walls meet at 30°, the ship stays inside, never exceeds its top speed, and comes to rest.
+
+**Smooth motion**
+
+- [ ] At constant speed, the distance the camera moves each frame matches the time that passed, within 1 mm, at 25, 60, 144 and uneven frames per second. The same holds for a constant turn, within 0.01°.
+
+**Tuning**
+
+- [ ] Top speed, drag and mouse sensitivity can be changed while flying, and a key restores the defaults.
+- [ ] Their current values are visible on screen, with the ship's speed and the last measured glide.
+- [ ] The values Ludo settles on are the defaults when M1 closes.
+
+**Ludo judges**
+
+- [ ] The ship feels like a heavy hovercraft on wet ice with massive, instantaneous thrusters: not a spaceship in a vacuum, and not a person running on a floor. The glide is what tells you it has mass.
+- [ ] Pressing right while flying left at full speed feels crisp and elastic, like bouncing off an invisible bungee cord.
+- [ ] Tapping strafe feels quick enough to dodge a shot.
+- [ ] Walls feel solid, and scraping along one does not spoil your aim.
+- [ ] Flying past close walls shows no jitter.
+- [ ] He has flown every tunnel and room, and written down here which sizes, bends and obstacles feel right. They become the design rules for M4.
 
 ## Lab: netcode on a line
 
@@ -77,6 +90,8 @@ Ludo has not written netcode before. This small program exists so he can judge M
 - [ ] **Ludo judges:** he can say what each switch fixes, and predict what breaks before turning it off.
 
 ## M2: Two ships
+
+One more check waits under "Parked checks".
 
 - [ ] A dedicated server in WSL2 and two Windows clients run as separate processes and connect over UDP.
 - [ ] Own ship is predicted and reconciled; the other ship is interpolated.
@@ -94,12 +109,50 @@ Ludo has not written netcode before. This small program exists so he can judge M
 
 ## M4: A game
 
-Starts with a decision: co-op against AI enemies, or player-versus-player deathmatch. Make it after playing M3, record it in `docs/DECISIONS.md`, then write the checks. Either way:
+Starts with a decision: co-op against AI enemies, or player-versus-player deathmatch. Make it after playing M3, record it in `docs/DECISIONS.md`, then write the checks, starting from the ones for M4 under "Parked checks". Either way:
 
 - [ ] A session runs from joining to a result screen.
 - [ ] One level is designed for playing, not for testing.
 - [ ] Two machines play a full session over a real network.
 - [ ] **Ludo judges:** someone else asks to play again.
+
+## Parked checks
+
+Cut from M1 on 2026-12-28, in Ludo's wording apart from small trims. Read the matching group before writing a milestone's checks. The full first draft is in commit `317fc6b`.
+
+**For M2, when there is a second ship**
+
+- Colliding with enemies or other players transfers a crisp, mutual impulse, so both ships bounce apart cleanly rather than overlapping or passing through each other.
+
+**For M4, when a level is designed for playing**
+
+- Corridors are comfortably wider than the ship's collision diameter (maybe 3x or 4x), so players can strafe and dodge incoming fire without constantly scraping both walls. *Replace with the sizes found in M1.*
+- Levels use vertical shafts, spiral ramps and stacked rooms, never feeling like a flat 2D floor plan extruded upward.
+- Tight, high-speed tunnels regularly open into larger multi-tiered rooms (arenas) that give players room to circle-strafe, trichord and read enemy positions.
+- Dead-end nooks, sharp acute corners and overhanging struts are wide enough that the ship can always turn around or back out cleanly.
+- Distinct colour palettes, lighting temperatures or unique geometric props differentiate major zones, so players know where they are even when flying upside down.
+
+**Controls and settings, no milestone yet**
+
+- Players can seamlessly combine keyboard and mouse, dual-stick gamepad, or HOTAS/joystick without one device locking out the others.
+- Invert Y is set for mouse and gamepad independently.
+- At least two inputs can be bound per action (e.g. Q/E and mouse wheel or extra mouse buttons for roll).
+- Binding an already-used key either warns the player or cleanly swaps/unbinds the previous action, instead of silently triggering both.
+
+**Doors, no milestone yet.** They need a decision first: today a level never changes while playing.
+
+- Sliding doors never crush or trap the ship; either the door pushes the ship gently out of the threshold, or it reverses/pauses when obstructed.
+- Getting pinned between a closing door and a floor resolves cleanly.
+
+**Ideas, not checks yet**
+
+- **Ship customization:** enhancements or boosters that change flight values. Ludo flew with higher top speed, drag and mouse values, and there is room above the defaults. Glide is top speed divided by drag, so a faster ship also slides further. Each ship would then need its own flight values, known to both server and client, or prediction goes wrong. Mouse sensitivity is a player's preference on the client, so a faster-turning ship would need something else.
+- **Boost:** hold a key to fly faster. Tried on branch `try-boost`. Dropped from M1, since the ship itself is now fast enough; it could return as a customization.
+
+**Not kept as checks**
+
+- How it is built, not what it does: exponential damping, multiplying the turn on the right of the orientation, renormalizing the quaternion.
+- Always true for a sphere: rolling beside a wall without a wing snagging.
 
 ## Not in this version
 
