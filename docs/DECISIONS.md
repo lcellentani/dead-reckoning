@@ -120,6 +120,7 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Choice:** the ship moves at most half its radius at a time. After each step it is pushed out of the wall it overlaps most, until it is free.
 - **Why:** it is short, and doorways, columns and flat walls made of many faces need no special cases. A step shorter than the radius cannot pass through a wall at any speed.
 - **Gave up:** exact times of impact, as in a sweep test ("collide and slide"). A fast ship notices a wall up to one step late. On a flat wall that changes nothing, but on an edge it changes the angle: clipping the same edge at 25 m/s pushed the ship aside at 4 or at 10 m/s, depending on where the step ended.
+- **Edges throw the ship aside:** hitting one at full speed turns up to 15 m/s sideways. Ludo flew it and kept it. A lower bounce would hardly change it.
 - **Change if:** projectiles need it. They are small and fast, so M3 will want a sweep for them.
 
 ## 19. Rooms are cut into cells around their obstacles, in code
