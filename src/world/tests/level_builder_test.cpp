@@ -76,6 +76,12 @@ TEST_CASE("impossible levels are refused") {
     CHECK_THROWS_AS(
         world::add_room(cells, kRoom, column, std::array<world::Quad, 1>{opening_in_far_wall(0.0f, 6.0f)}, kGrey),
         std::invalid_argument);
+    // Two in one wall. The message matters: both openings are fine by themselves, so nothing else gives a hint.
+    const std::array two{opening_in_far_wall(-5.0f, 4.0f), opening_in_far_wall(5.0f, 4.0f)};
+    CHECK_THROWS_WITH_AS(world::add_room(cells, kRoom, {}, two, kGrey),
+                         "add_room: two openings are in the same wall of one cell", std::invalid_argument);
+    // An obstacle between them cuts that wall, and then each has its own.
+    CHECK_NOTHROW(world::add_room(cells, kRoom, column, two, kGrey));
     // An opening with nothing behind it.
     cells.clear();
     world::add_room(cells, kRoom, {}, std::array<world::Quad, 1>{opening_in_far_wall(0.0f, 6.0f)}, kGrey);

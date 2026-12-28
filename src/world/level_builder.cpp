@@ -187,9 +187,12 @@ void add_room(std::vector<Cell>& cells, const Box& unsnapped_room, std::span<con
                     const std::size_t i = index[static_cast<std::size_t>(axis)];
                     if (at_max ? i + 2 == axis_cuts.size() : i == 0) {
                         const Face wall = make_wall(corners, colors.walls);
-                        const auto opening = std::ranges::find_if(
-                            openings, [&](const Quad& candidate) { return lies_within(candidate, wall); });
+                        const auto is_in_wall = [&](const Quad& candidate) { return lies_within(candidate, wall); };
+                        const auto opening = std::ranges::find_if(openings, is_in_wall);
                         if (opening != openings.end()) {
+                            if (std::any_of(opening + 1, openings.end(), is_in_wall)) {
+                                throw std::invalid_argument("add_room: two openings are in the same wall of one cell");
+                            }
                             append_wall_with_opening(cell, wall, *opening, colors.walls);
                             ++openings_placed;
                         } else {
