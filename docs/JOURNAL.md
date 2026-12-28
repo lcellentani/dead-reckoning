@@ -41,7 +41,7 @@ Take 20 minutes after each milestone and answer four questions. Then change **on
 
 **Intent:** The velocity marker. I introduced it with the crosshair right before we started M1, and its requirements and checks were not as clear and fleshed out as those for the movement. For the movement, I wrote a list of checks, we cut part of it, and then we built a prototype to translate feeling into numbers. The marker never went through that.
 
-**Harness:**
+**Harness:** `make_input`, which quietly changed one of its arguments. The rule against it was already there, but it had not been battle-tested in real code yet, so I think that's fair. We should assume that we refine such rules with practice.
 
 **Trust:**
 
