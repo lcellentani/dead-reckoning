@@ -77,7 +77,7 @@ The numbers are the starting defaults, with drag at 2.5 per second and the mouse
 
 - [x] Top speed, drag and mouse sensitivity can be changed while flying, and a key restores the defaults.
 - [x] Their current values are visible on screen, with the ship's speed and the last measured glide.
-- [ ] The values Ludo settles on are the defaults when M1 closes.
+- [x] The values Ludo settles on are the defaults when M1 closes.
 
 **Ludo judges**, with the velocity marker off, so that he goes by feel and not by the instrument
 
