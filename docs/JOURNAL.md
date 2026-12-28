@@ -26,6 +26,7 @@ Every time you step in before a milestone is finished.
 | --- | --- | --- | --- |
 | 2026-12-27 | (Found by Claude, not an intervention.) The normal build hid a Direct3D warning | - | `windows-debug` preset, with a test that fails on any Direct3D warning |
 | 2026-12-27 | The grid seemed to subdivide while I moved the mouse in circles. Cause: uneven mouse turning, now fixed. Some extra lines remain, but that is a display effect, and we chose to keep the grid as it is | Yes. Taking part in the investigation, reading about the root cause and understanding the fix also taught me how things work and what reasoning went into the implementation | `mouse_motion_test.cpp`: an evenly moving mouse must turn the ship evenly at any frame rate |
+| 2026-12-28 | | | `CLAUDE.md`: for anything new on screen that moves, look at a series of frames, not one picture. `velocity_marker_test.cpp`: the marker never leaves the screen or jumps |
 
 ## Retrospectives (20 minutes, after each milestone)
 

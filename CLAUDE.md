@@ -76,6 +76,7 @@ Ludo will not catch your mistakes in a diff, so build the means to catch them yo
 - Warnings are errors. On Linux, tests also run under address, undefined-behaviour and thread sanitizers.
 - Network tests run a server and clients in one process over a fake link with configurable latency, jitter and loss.
 - The client can run a scripted input for N frames, save a screenshot and exit. Look at the screenshot after rendering changes, and run the `windows-debug` preset, which fails on any Direct3D warning.
+- For anything new on screen that moves, look at a series of frames from a scripted flight, not one picture.
 - When you fix a bug, first write the test that reproduces it.
 
 How the flight feels cannot be tested. Say when something needs Ludo's hands on the controls.
