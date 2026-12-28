@@ -54,7 +54,7 @@ Add a check, as a build failure or a runtime validation, that detects when someo
 
 Added by the `milestone-brief` skill.
 
-### M1: Flight (2026-12-28), waiting for Ludo's judgement
+### M1: Flight (2026-12-28)
 
 **Run it**
 
@@ -90,9 +90,9 @@ Added by the `milestone-brief` skill.
 
 **Weak spots**
 
-- No person has flown this build yet. The tests cover the numbers, not the feel.
+- The sizes were judged alone, in an empty level. A second ship or objects in the way may change what feels right.
 - Capturing the mouse is tested with SDL's dummy window only. Ludo checked it by hand in the real one on 2026-12-28.
-- The sharp corner turns up, not sideways. That is what closes the loop. It may be more disorienting than a flat one.
+- The sharp corner turns up, not sideways. That is what closes the loop. Ludo flies it at full speed.
 - The straight tunnel follows from the curve's radius, so the two lengths cannot be chosen apart.
 - Everything is drawn every frame, seen or not. That is fine for 74 cells, and portals are ready for skipping.
 - The flight values are forgotten when the game closes. New defaults have to be written into the code.

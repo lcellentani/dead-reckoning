@@ -86,7 +86,7 @@ The numbers are the starting defaults, with drag at 2.5 per second and the mouse
 - [x] Tapping strafe feels quick enough to dodge a shot.
 - [x] Walls feel solid, and scraping along one does not spoil your aim.
 - [x] Flying past close walls shows no jitter.
-- [ ] He has flown every tunnel and room, and written down here which sizes, bends and obstacles feel right. They become the design rules for M4.
+- [x] He has flown every tunnel and room, and written down here which sizes, bends and obstacles feel right. They become the design rules for M4.
 
 What he found on 2026-12-28, flying alone at 29 m/s. The sizes are the clear space between walls and obstacles; the ship is 2 m wide.
 
@@ -96,7 +96,8 @@ What he found on 2026-12-28, flying alone at 29 m/s. The sizes are the clear spa
 | Curved tunnel, radius 30 m | 12 m | Right. Almost full speed while strafing through the bend |
 | Tunnel with the 90° corner | 10 m | Right. The corner can be flown at full speed |
 | Large arena with the cube (blue) | 56 m, 20 m beside the cube | Right. Room to manoeuvre, escape, and hide behind the cube |
-| Medium arena with columns (green) | 32 m, 4.5 m beside a column | The room is big enough, but the space beside the columns is too narrow: he could not fly around one without hitting it or the wall. Now 36 m and 8 m, not flown yet |
+| Shaft between the blue and the red room | 10 m | Right for this level. It is so short a passage that the two rooms feel almost like one |
+| Medium arena with columns (green) | 36 m, 8 m beside a column | Right. He can loop around the columns at almost full speed. First it was 32 m with 4.5 m beside a column, and he could not fly around one without hitting it or the wall |
 | Tall room (red) | 24 m | A bit tight: a connecting room, not one to stay in. Bigger and with something to hide behind, it would be a good place for a trap |
 | Small room (violet) | 16 m | Too small to be more than a connection between tunnels |
 
