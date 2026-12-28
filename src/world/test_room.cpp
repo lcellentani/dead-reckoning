@@ -35,22 +35,21 @@ glm::vec3 ceiling_corner(const Wall& wall) {
 }  // namespace
 
 Level make_test_room() {
-    Face floor{.corners = {}, .color = {0.35f, 0.35f, 0.35f}};
-    Face ceiling{.corners = {}, .color = {0.20f, 0.60f, 0.65f}};
+    std::vector<glm::vec3> floor;
+    std::vector<glm::vec3> ceiling;
     Cell room;
 
     for (std::size_t i = 0; i < kWalls.size(); ++i) {
         const Wall& wall = kWalls[i];
         const Wall& next = kWalls[(i + 1) % kWalls.size()];
-        room.faces.push_back(
-            {.corners = {floor_corner(next), floor_corner(wall), ceiling_corner(wall), ceiling_corner(next)},
-             .color = wall.color});
-        floor.corners.push_back(floor_corner(wall));
+        room.faces.push_back(make_face(
+            {floor_corner(next), floor_corner(wall), ceiling_corner(wall), ceiling_corner(next)}, wall.color));
+        floor.push_back(floor_corner(wall));
         // Seen from below, the same order runs clockwise, so the ceiling takes the corners in reverse.
-        ceiling.corners.insert(ceiling.corners.begin(), ceiling_corner(wall));
+        ceiling.insert(ceiling.begin(), ceiling_corner(wall));
     }
-    room.faces.push_back(floor);
-    room.faces.push_back(ceiling);
+    room.faces.push_back(make_face(floor, {0.35f, 0.35f, 0.35f}));
+    room.faces.push_back(make_face(ceiling, {0.20f, 0.60f, 0.65f}));
 
     return {.cells = {room}, .spawn_position = {0.0f, 2.0f, 4.0f}, .light_position = {4.0f, 4.0f, -3.0f}};
 }

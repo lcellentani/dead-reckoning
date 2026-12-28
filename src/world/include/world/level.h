@@ -5,16 +5,25 @@
 
 namespace dr::world {
 
-// One flat, convex wall of a cell.
+// The value of Face::portal_to for a solid wall.
+inline constexpr int kWall = -1;
+
+// One flat, convex side of a cell. Build it with make_face().
 struct Face {
     // Counter-clockwise when seen from inside the cell.
     std::vector<glm::vec3> corners;
-    // Linear RGB, 0..1.
-    glm::vec3 color;
+    // Linear RGB, 0..1. Not used for a portal.
+    glm::vec3 color{0.0f};
+    // Unit length, pointing into the cell. Follows from the corners, but is needed too often to work out each time.
+    glm::vec3 normal{0.0f};
+    // The index of the cell on the other side, or kWall. That cell has a face with the same corners in reverse order.
+    int portal_to = kWall;
 };
 
-// Points into the cell.
-glm::vec3 face_normal(const Face& face);
+Face make_face(std::vector<glm::vec3> corners, glm::vec3 color);
+
+// How far the point is in front of the face's plane. Negative is behind it, outside the cell.
+float distance_to_plane(const Face& face, glm::vec3 point);
 
 // A convex room or tunnel piece. Convex means that from any point inside, every face is visible.
 struct Cell {
@@ -23,8 +32,8 @@ struct Cell {
 
 struct Level {
     std::vector<Cell> cells;
-    glm::vec3 spawn_position;
-    glm::vec3 light_position;
+    glm::vec3 spawn_position{0.0f};
+    glm::vec3 light_position{0.0f};
 };
 
 }  // namespace dr::world

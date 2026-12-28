@@ -8,7 +8,7 @@ namespace dr::render {
 namespace {
 
 void append_face(std::vector<SurfaceVertex>& vertices, const world::Face& face) {
-    const glm::vec3 normal = world::face_normal(face);
+    const glm::vec3 normal = face.normal;
     const glm::vec3 origin = face.corners[0];
     const glm::vec3 grid_x = glm::normalize(face.corners[1] - origin);
     const glm::vec3 grid_y = glm::cross(normal, grid_x);
@@ -33,7 +33,9 @@ std::vector<SurfaceVertex> make_level_mesh(const world::Level& level) {
     std::vector<SurfaceVertex> vertices;
     for (const world::Cell& cell : level.cells) {
         for (const world::Face& face : cell.faces) {
-            append_face(vertices, face);
+            if (face.portal_to == world::kWall) {
+                append_face(vertices, face);
+            }
         }
     }
     return vertices;
@@ -60,9 +62,10 @@ std::vector<SurfaceVertex> make_ship_mesh() {
     std::vector<SurfaceVertex> vertices;
     for (const Side& side : kSides) {
         const glm::vec3 up = glm::cross(side.out, side.right);
-        append_face(vertices, {.corners = {kHalf * (side.out - side.right - up), kHalf * (side.out + side.right - up),
-                                           kHalf * (side.out + side.right + up), kHalf * (side.out - side.right + up)},
-                               .color = side.color});
+        append_face(vertices,
+                    world::make_face({kHalf * (side.out - side.right - up), kHalf * (side.out + side.right - up),
+                                      kHalf * (side.out + side.right + up), kHalf * (side.out - side.right + up)},
+                                     side.color));
     }
     return vertices;
 }

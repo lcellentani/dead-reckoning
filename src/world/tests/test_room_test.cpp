@@ -12,9 +12,8 @@ using namespace dr;
 
 namespace {
 
-// Distance in front of the face, so positive means inside the cell.
 float distance_to_face(const world::Face& face, glm::vec3 point) {
-    return glm::dot(point - face.corners[0], world::face_normal(face));
+    return world::distance_to_plane(face, point);
 }
 
 }  // namespace
