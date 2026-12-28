@@ -15,10 +15,9 @@ GameState step(const GameState& state, const ShipInputs& inputs, const world::Le
         if (!ship.active) {
             continue;
         }
-        const glm::vec3 arriving = ship.velocity;
         ship = turn_ship(ship, inputs[i]);
         ship = thrust_ship(ship, inputs[i], next.flight);
-        ship = move_ship(ship, arriving, level);
+        ship = move_ship(ship, level);
     }
     return next;
 }

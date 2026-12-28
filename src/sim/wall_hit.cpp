@@ -21,7 +21,7 @@ constexpr int kMaxPushes = 12;
 
 }  // namespace
 
-Ship move_ship(Ship ship, glm::vec3 arriving, const world::Level& level) {
+Ship move_ship(Ship ship, const world::Level& level) {
     constexpr float kDt = static_cast<float>(kTickSeconds);
     const int steps = std::max(1, static_cast<int>(std::ceil(glm::length(ship.velocity) * kDt / kMaxStep)));
 
@@ -37,12 +37,9 @@ Ship move_ship(Ship ship, glm::vec3 arriving, const world::Level& level) {
 
             // Only the speed into the wall changes. The rest carries the ship along it, so it slides.
             const float speed_in = -glm::dot(ship.velocity, contact->normal);
-            const float arriving_in = std::max(0.0f, -glm::dot(arriving, contact->normal));
             if (speed_in > 0.0f) {
-                ship.velocity += contact->normal * (speed_in + kBounce * std::min(speed_in, arriving_in));
+                ship.velocity += contact->normal * (1.0f + kBounce) * speed_in;
             }
-            // This part has now had its bounce.
-            arriving += contact->normal * arriving_in;
         }
     }
     return ship;

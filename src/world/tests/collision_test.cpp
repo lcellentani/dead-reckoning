@@ -57,6 +57,11 @@ TEST_CASE("next to a joint between two faces of a flat wall, only the wall's own
     }
 }
 
+TEST_CASE("in a corner, the wall that is overlapped most comes first") {
+    check_contact(world::deepest_contact(room_with_column(), {9.5f, -4.1f, 6.0f}, 1.0f), {-1.0f, 0.0f, 0.0f}, 0.5f);
+    check_contact(world::deepest_contact(room_with_column(), {9.1f, -4.5f, 6.0f}, 1.0f), {0.0f, 1.0f, 0.0f}, 0.5f);
+}
+
 TEST_CASE("the depth of a point inside the level") {
     const world::Level level = room_with_column();
     CHECK(world::depth_inside(level, {6.0f, 0.0f, 6.0f}) == doctest::Approx(4.0f));
