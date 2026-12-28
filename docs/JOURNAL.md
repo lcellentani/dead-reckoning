@@ -12,10 +12,10 @@ Where will the agent fail or need me? Two or three guesses. Mark them right or w
 | M0 | Validating if moving the camera doesn't present artifacts such as jittering | As predicted, it was hard to ensure a jitter-free behavior without long sessions of interactive testing. In addition, we expanded the harness to include some new tests |
 | M0 | Properly enforcing architecture rule and ensure everything respects boundaries | No, the implementation didn't show anything of this |
 | M0 | Design and implement the module that sits between sim and render because I may not be able to properly communicate and explain my idea | No, the implementation didn't show anything of this |
-| M1 | Validate if the movement provides a sense of control and safety when trying to avoid hitting walls or obstacles | |
-| M1 | Move parameter progressively move the ship into a state where player has lost the orientation in the world (maybe this can be mitigated by level design) | |
-| M1 | Glide feels satisfying and weighty or sluggish and muddy | |
-| M1 | Evaluate the cognitive load for a player as he must engage with too many controls to maintain the sense of control over the ship | |
+| M1 | We didn't have hostacles or more complex cells so the movement won't give enough sense of control and safety without heavy tweaking | |
+| M1 | Flying for long time, I will lose my orientation in the test level and auto-level alone won't fix it | |
+| M1 | The test level that combines arenas with tunnels will make the glide feels sluggish and muddy due to the variation of scenarios | |
+| M1 | Maintain the good sense of control over the ship requires engaging with too many controls/keys | |
 
 
 ## Interventions (Ludo writes the first three columns)
