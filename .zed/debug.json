@@ -67,6 +67,15 @@
     "cwd": "$ZED_WORKTREE_ROOT"
   },
   {
+    "label": "Tests: render",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "expressions": "native",
+    "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "dr_render_tests"] },
+    "program": "$ZED_WORKTREE_ROOT/build/windows-debug/dr_render_tests.exe",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
     "label": "Tests: client",
     "adapter": "CodeLLDB",
     "request": "launch",

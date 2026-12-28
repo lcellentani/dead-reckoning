@@ -14,18 +14,6 @@
 
 namespace dr::test {
 
-inline glm::vec3 middle_of(const world::Cell& cell) {
-    glm::vec3 sum{0.0f};
-    float count = 0.0f;
-    for (const world::Face& face : cell.faces) {
-        for (const glm::vec3 corner : face.corners) {
-            sum += corner;
-            count += 1.0f;
-        }
-    }
-    return sum / count;
-}
-
 // Everything that must hold for ships to fly in a level without falling out of it.
 inline void check_level_is_closed(const world::Level& level) {
     int bad_corners = 0;
@@ -61,7 +49,7 @@ inline void check_level_is_closed(const world::Level& level) {
         // No two cells share space, or a position would not say which cell it is in.
         for (const world::Face& face : cell.faces) {
             for (const glm::vec3 corner : face.corners) {
-                const glm::vec3 point = glm::mix(corner, middle_of(cell), 0.1f);
+                const glm::vec3 point = glm::mix(corner, world::middle_of(cell), 0.1f);
                 for (std::size_t other = 0; other < level.cells.size(); ++other) {
                     overlaps +=
                         other != index && std::ranges::all_of(level.cells[other].faces, [&](const world::Face& f) {

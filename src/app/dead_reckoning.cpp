@@ -2,12 +2,17 @@
 //
 //   dead_reckoning                        play
 //   dead_reckoning --screenshot out.png   fly the scripted input, save a picture of where it ends, and exit
+//   dead_reckoning --check-holes          look around in every cell of the level, and fail if there is a hole
 
 #include <chrono>
+#include <cstddef>
 #include <cstdio>
 #include <exception>
+#include <glm/gtc/quaternion.hpp>
+#include <glm/trigonometric.hpp>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "app/local_game.h"
 #include "client/device_input.h"
@@ -69,27 +74,58 @@ void fly_script(render::Renderer& renderer, app::LocalGame& game, const std::str
 
     for (int tick = 0; tick < kScriptTicks; ++tick) {
         renderer.wait_for_frame();
-        game.tick(client::scripted_input(tick));
+        game.tick(client::scripted_input(tick), {.velocity_marker = true});
         renderer.draw_frame(game.scenes(), kLatestScene);
     }
     renderer.save_screenshot(game.scenes(), kLatestScene, screenshot_path);
+}
+
+// Returns whether the level is closed as far as the eye can see.
+bool check_holes(render::Renderer& renderer, const world::Level& level) {
+    constexpr glm::vec3 kUp{0.0f, 1.0f, 0.0f};
+    constexpr glm::vec3 kRight{1.0f, 0.0f, 0.0f};
+    // Straight up and down, and all around at three heights. Together they cover every direction.
+    std::vector<glm::quat> directions{glm::angleAxis(glm::radians(90.0f), kRight),
+                                      glm::angleAxis(glm::radians(-90.0f), kRight)};
+    for (const float yaw : {0.0f, 90.0f, 180.0f, 270.0f}) {
+        for (const float pitch : {-50.0f, 0.0f, 50.0f}) {
+            directions.push_back(glm::angleAxis(glm::radians(yaw), kUp) * glm::angleAxis(glm::radians(pitch), kRight));
+        }
+    }
+    int views_with_holes = 0;
+    for (std::size_t cell = 0; cell < level.cells.size(); ++cell) {
+        for (const glm::quat& direction : directions) {
+            const scene::Scene scene{
+                .camera = {.position = world::middle_of(level.cells[cell]), .orientation = direction}, .ships = {}};
+            if (const int pixels = renderer.count_hole_pixels(scene); pixels > 0) {
+                std::fprintf(stderr, "dead_reckoning: %d pixels show a hole, seen from cell %zu\n", pixels, cell);
+                ++views_with_holes;
+            }
+        }
+    }
+    std::printf("looked in %zu directions from each of %zu cells: %d views with holes\n", directions.size(),
+                level.cells.size(), views_with_holes);
+    return views_with_holes == 0;
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
     const bool scripted = argc == 3 && std::string_view(argv[1]) == "--screenshot";
-    if (argc != 1 && !scripted) {
-        std::fputs("usage: dead_reckoning [--screenshot <file.png>]\n", stderr);
+    const bool checking = argc == 2 && std::string_view(argv[1]) == "--check-holes";
+    if (argc != 1 && !scripted && !checking) {
+        std::fputs("usage: dead_reckoning [--screenshot <file.png> | --check-holes]\n", stderr);
         return 2;
     }
     try {
         const world::Level level = world::make_test_level();
         app::LocalGame game(level, {});
-        client::Window window;
+        client::Window window(!scripted && !checking);
         render::Renderer renderer(window.handle(), level);
         if (scripted) {
             fly_script(renderer, game, argv[2]);
+        } else if (checking) {
+            return check_holes(renderer, level) ? 0 : 1;
         } else {
             play(window, renderer, game);
         }

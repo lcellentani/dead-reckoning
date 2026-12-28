@@ -13,6 +13,7 @@
 #include <stdexcept>
 #include <vector>
 
+#include "hud_painter.h"
 #include "shaders/surface_pixel_shader.h"
 #include "shaders/surface_vertex_shader.h"
 #include "surface_mesh.h"
@@ -22,7 +23,9 @@ namespace dr::render {
 namespace {
 
 constexpr float kVerticalFieldOfView = glm::radians(60.0f);
-constexpr float kNearPlane = 0.05f;  // metres
+// Metres. Walls stay at least a ship's radius of 1 m from the camera, and even in the corners of a very wide screen
+// this stays clear of them. Much closer, and rounding on the GPU now and then leaves a pixel of a wall undrawn.
+constexpr float kNearPlane = 0.4f;
 constexpr float kFarPlane = 500.0f;  // metres
 constexpr SDL_GPUTextureFormat kDepthFormat = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
 // Magenta, so that a hole in the level cannot be mistaken for a dark wall.
@@ -103,8 +106,7 @@ SDL_GPUTexture* create_target_texture(SDL_GPUDevice* device, SDL_GPUTextureForma
 
 }  // namespace
 
-Renderer::Renderer(SDL_Window* window, const world::Level& level)
-    : window_(window), light_position_(level.light_position) {
+Renderer::Renderer(SDL_Window* window, const world::Level& level) : window_(window) {
 #ifdef NDEBUG
     constexpr bool kValidate = false;
 #else
@@ -115,10 +117,13 @@ Renderer::Renderer(SDL_Window* window, const world::Level& level)
     check(SDL_ClaimWindowForGPUDevice(device_, window_), "SDL_ClaimWindowForGPUDevice");
     create_pipeline();
     upload_meshes(level);
+    hud_painter_ = std::make_unique<HudPainter>(device_, SDL_GetGPUSwapchainTextureFormat(device_, window_));
 }
 
 Renderer::~Renderer() {
     SDL_WaitForGPUIdle(device_);
+    // Before the device it uses.
+    hud_painter_.reset();
     SDL_ReleaseGPUTexture(device_, window_depth_);
     SDL_ReleaseGPUBuffer(device_, vertices_);
     SDL_ReleaseGPUGraphicsPipeline(device_, pipeline_);
@@ -202,7 +207,16 @@ void Renderer::upload_meshes(const world::Level& level) {
     SDL_ReleaseGPUTransferBuffer(device_, transfer);
 }
 
-void Renderer::draw_surfaces(SDL_GPUCommandBuffer* commands, const Target& target, const scene::Scene& scene) {
+void Renderer::draw_scene(SDL_GPUCommandBuffer* commands, const Target& target, const scene::Scene& scene) {
+    const glm::vec2 size{static_cast<float>(target.width), static_cast<float>(target.height)};
+    const glm::mat4 clip_from_world = glm::perspective(kVerticalFieldOfView, size.x / size.y, kNearPlane, kFarPlane) *
+                                      glm::inverse(world_from_pose(scene.camera));
+    draw_surfaces(commands, target, scene, clip_from_world);
+    hud_painter_->draw(commands, target.color, size, scene.hud, clip_from_world);
+}
+
+void Renderer::draw_surfaces(SDL_GPUCommandBuffer* commands, const Target& target, const scene::Scene& scene,
+                             const glm::mat4& clip_from_world) {
     SDL_GPUColorTargetInfo color{};
     color.texture = target.color;
     color.clear_color = kClearColor;
@@ -219,15 +233,11 @@ void Renderer::draw_surfaces(SDL_GPUCommandBuffer* commands, const Target& targe
     const SDL_GPUBufferBinding binding{.buffer = vertices_, .offset = 0};
     SDL_BindGPUVertexBuffers(pass, 0, &binding, 1);
 
-    const PixelUniforms pixel_uniforms{.light_position = light_position_};
+    // The ship carries the only light, so there is always enough to see by, wherever it flies.
+    const PixelUniforms pixel_uniforms{.light_position = scene.camera.position};
     SDL_PushGPUFragmentUniformData(commands, 0, &pixel_uniforms, sizeof(pixel_uniforms));
 
-    const float aspect = static_cast<float>(target.width) / static_cast<float>(target.height);
-    VertexUniforms vertex_uniforms{
-        .clip_from_world = glm::perspective(kVerticalFieldOfView, aspect, kNearPlane, kFarPlane) *
-                           glm::inverse(world_from_pose(scene.camera)),
-        .world_from_model = glm::mat4(1.0f),
-    };
+    VertexUniforms vertex_uniforms{.clip_from_world = clip_from_world, .world_from_model = glm::mat4(1.0f)};
     SDL_PushGPUVertexUniformData(commands, 0, &vertex_uniforms, sizeof(vertex_uniforms));
     SDL_DrawGPUPrimitives(pass, level_vertex_count_, 1, 0, 0);
 
@@ -258,12 +268,33 @@ void Renderer::draw_frame(const scene::SceneHistory& scenes, float fraction) {
             window_depth_height_ = target.height;
         }
         target.depth = window_depth_;
-        draw_surfaces(commands, target, scene::blend(scenes, fraction));
+        draw_scene(commands, target, scene::blend(scenes, fraction));
     }
     check(SDL_SubmitGPUCommandBuffer(commands), "SDL_SubmitGPUCommandBuffer");
 }
 
 void Renderer::save_screenshot(const scene::SceneHistory& scenes, float fraction, const std::string& path) {
+    SDL_Surface* image = draw_image(scene::blend(scenes, fraction));
+    check(SDL_SavePNG(image, path.c_str()), "SDL_SavePNG");
+    SDL_DestroySurface(image);
+}
+
+int Renderer::count_hole_pixels(const scene::Scene& scene) {
+    SDL_Surface* image = draw_image(scene);
+    // Red, green, blue, alpha. No wall can have this colour, because every wall is darker than full red and blue.
+    constexpr Uint8 kHole[] = {255, 0, 255};
+    int count = 0;
+    for (int y = 0; y < image->h; ++y) {
+        const Uint8* row = static_cast<const Uint8*>(image->pixels) + static_cast<std::ptrdiff_t>(y) * image->pitch;
+        for (int x = 0; x < image->w; ++x) {
+            count += std::memcmp(row + static_cast<std::ptrdiff_t>(x) * 4, kHole, sizeof kHole) == 0;
+        }
+    }
+    SDL_DestroySurface(image);
+    return count;
+}
+
+SDL_Surface* Renderer::draw_image(const scene::Scene& scene) {
     const SDL_GPUTextureFormat format = SDL_GetGPUSwapchainTextureFormat(device_, window_);
     constexpr Uint32 kBytesPerPixel = 4;
     constexpr Uint32 kByteCount = kScreenshotWidth * kScreenshotHeight * kBytesPerPixel;
@@ -282,7 +313,7 @@ void Renderer::save_screenshot(const scene::SceneHistory& scenes, float fraction
         check(SDL_CreateGPUTransferBuffer(device_, &transfer_info), "SDL_CreateGPUTransferBuffer");
 
     SDL_GPUCommandBuffer* commands = check(SDL_AcquireGPUCommandBuffer(device_), "SDL_AcquireGPUCommandBuffer");
-    draw_surfaces(commands, target, scene::blend(scenes, fraction));
+    draw_scene(commands, target, scene);
     SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(commands);
     SDL_GPUTextureRegion source{};
     source.texture = target.color;
@@ -300,18 +331,20 @@ void Renderer::save_screenshot(const scene::SceneHistory& scenes, float fraction
     SDL_ReleaseGPUFence(device_, fence);
 
     void* pixels = check(SDL_MapGPUTransferBuffer(device_, transfer, false), "SDL_MapGPUTransferBuffer");
-    SDL_Surface* image =
+    SDL_Surface* mapped =
         check(SDL_CreateSurfaceFrom(static_cast<int>(kScreenshotWidth), static_cast<int>(kScreenshotHeight),
                                     SDL_GetPixelFormatFromGPUTextureFormat(format), pixels,
                                     static_cast<int>(kScreenshotWidth * kBytesPerPixel)),
               "SDL_CreateSurfaceFrom");
-    check(SDL_SavePNG(image, path.c_str()), "SDL_SavePNG");
+    // A copy, because the pixels go away with the transfer buffer.
+    SDL_Surface* image = check(SDL_ConvertSurface(mapped, SDL_PIXELFORMAT_RGBA32), "SDL_ConvertSurface");
 
-    SDL_DestroySurface(image);
+    SDL_DestroySurface(mapped);
     SDL_UnmapGPUTransferBuffer(device_, transfer);
     SDL_ReleaseGPUTransferBuffer(device_, transfer);
     SDL_ReleaseGPUTexture(device_, target.color);
     SDL_ReleaseGPUTexture(device_, target.depth);
+    return image;
 }
 
 }  // namespace dr::render

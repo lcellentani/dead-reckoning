@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <glm/mat4x4.hpp>
+#include <memory>
 #include <string>
 
 #include "scene/scene_history.h"
@@ -11,9 +13,12 @@ struct SDL_GPUCommandBuffer;
 struct SDL_GPUDevice;
 struct SDL_GPUGraphicsPipeline;
 struct SDL_GPUTexture;
+struct SDL_Surface;
 struct SDL_Window;
 
 namespace dr::render {
+
+class HudPainter;
 
 class Renderer {
 public:
@@ -34,6 +39,9 @@ public:
     // Draws the same picture into an image of a fixed size and saves it as a PNG.
     void save_screenshot(const scene::SceneHistory& scenes, float fraction, const std::string& path);
 
+    // How many pixels of such an image show nothing at all. In a closed level it is always zero.
+    int count_hole_pixels(const scene::Scene& scene);
+
 private:
     // The two textures a frame is drawn into.
     struct Target {
@@ -45,7 +53,11 @@ private:
 
     void create_pipeline();
     void upload_meshes(const world::Level& level);
-    void draw_surfaces(SDL_GPUCommandBuffer* commands, const Target& target, const scene::Scene& scene);
+    void draw_scene(SDL_GPUCommandBuffer* commands, const Target& target, const scene::Scene& scene);
+    void draw_surfaces(SDL_GPUCommandBuffer* commands, const Target& target, const scene::Scene& scene,
+                       const glm::mat4& clip_from_world);
+    // The caller destroys the result.
+    SDL_Surface* draw_image(const scene::Scene& scene);
 
     SDL_Window* window_ = nullptr;
     SDL_GPUDevice* device_ = nullptr;
@@ -54,7 +66,7 @@ private:
     SDL_GPUBuffer* vertices_ = nullptr;
     std::uint32_t level_vertex_count_ = 0;
     std::uint32_t ship_vertex_count_ = 0;
-    glm::vec3 light_position_{0.0f};
+    std::unique_ptr<HudPainter> hud_painter_;
     // Replaced when the window changes size.
     SDL_GPUTexture* window_depth_ = nullptr;
     std::uint32_t window_depth_width_ = 0;

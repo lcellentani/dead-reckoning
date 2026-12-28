@@ -6,6 +6,9 @@ if(WIN32)
     target_link_libraries(dead_reckoning
         PRIVATE dr_options dr_app dr_client dr_server dr_render dr_scene dr_net dr_sim dr_world)
 
+    add_test(NAME level_has_no_holes COMMAND dead_reckoning --check-holes)
+    set_tests_properties(level_has_no_holes PROPERTIES TIMEOUT 120)
+
     # Flies the script while Direct3D checks every call, and fails on any warning. The renderer only turns the checks
     # on in debug builds, and SDL only prints what they find when SDL_LOGGING asks for it.
     if(CMAKE_BUILD_TYPE STREQUAL "Debug")

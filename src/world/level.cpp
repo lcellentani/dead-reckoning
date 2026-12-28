@@ -16,4 +16,16 @@ float distance_to_plane(const Face& face, glm::vec3 point) {
     return glm::dot(point - face.corners[0], face.normal);
 }
 
+glm::vec3 middle_of(const Cell& cell) {
+    glm::vec3 sum{0.0f};
+    float count = 0.0f;
+    for (const Face& face : cell.faces) {
+        for (const glm::vec3 corner : face.corners) {
+            sum += corner;
+            count += 1.0f;
+        }
+    }
+    return sum / count;
+}
+
 }  // namespace dr::world

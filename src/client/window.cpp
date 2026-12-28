@@ -10,12 +10,12 @@
 
 namespace dr::client {
 
-Window::Window() {
+Window::Window(bool visible) {
     SDL_SetMainReady();
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         throw std::runtime_error(std::string("SDL_Init: ") + SDL_GetError());
     }
-    window_ = SDL_CreateWindow("Dead Reckoning", 1280, 720, SDL_WINDOW_RESIZABLE);
+    window_ = SDL_CreateWindow("Dead Reckoning", 1280, 720, SDL_WINDOW_RESIZABLE | (visible ? 0 : SDL_WINDOW_HIDDEN));
     if (window_ == nullptr) {
         throw std::runtime_error(std::string("SDL_CreateWindow: ") + SDL_GetError());
     }

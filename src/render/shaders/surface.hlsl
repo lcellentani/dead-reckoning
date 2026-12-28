@@ -1,4 +1,4 @@
-// Every surface in the game: a flat colour, a 1 m grid and one point light.
+// Every surface in the game: a flat colour, a 1 m grid and one point light, carried by the camera's ship.
 //
 // SDL decides the register spaces: vertex uniforms go in space1 and pixel uniforms in space3.
 
@@ -58,11 +58,11 @@ float4 pixel_main(PixelInput input) : SV_Target0 {
     const float3 to_light = light_position - input.world_position;
     const float distance_to_light = length(to_light);
     const float facing = saturate(dot(normalize(input.normal), to_light / distance_to_light));
-    const float falloff = 1.0 / (1.0 + distance_to_light * distance_to_light / 60.0);
+    const float falloff = 1.0 / (1.0 + distance_to_light * distance_to_light / 900.0);
 
-    const float ambient = 0.15;
+    const float ambient = 0.2;
     const float3 surface = lerp(input.color, input.color * 0.25, grid_coverage(input.grid));
-    const float3 lit = surface * (ambient + 1.3 * facing * falloff);
+    const float3 lit = surface * (ambient + 0.8 * facing * falloff);
 
     // Lighting is computed in linear light, but the screen expects gamma-encoded values.
     return float4(pow(saturate(lit), 1.0 / 2.2), 1.0);

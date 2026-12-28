@@ -30,10 +30,12 @@ struct Cell {
     std::vector<Face> faces;
 };
 
+// A point inside the cell, near its middle.
+glm::vec3 middle_of(const Cell& cell);
+
 struct Level {
     std::vector<Cell> cells;
     glm::vec3 spawn_position{0.0f};
-    glm::vec3 light_position{0.0f};
 };
 
 }  // namespace dr::world

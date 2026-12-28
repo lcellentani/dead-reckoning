@@ -7,7 +7,8 @@ namespace dr::client {
 // The game's window. Owns SDL itself too, so it must exist before anything else that uses SDL.
 class Window {
 public:
-    Window();
+    // A hidden window still draws, which is all that a scripted run needs.
+    explicit Window(bool visible = true);
     ~Window();
 
     Window(const Window&) = delete;
