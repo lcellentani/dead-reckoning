@@ -65,13 +65,17 @@ The numbers are the starting defaults, with drag at 2.9 per second and the mouse
 
 - [ ] At constant speed, the distance the camera moves each frame matches the time that passed, within 1 mm, at 25, 60, 144 and uneven frames per second. The same holds for a constant turn, within 0.01°.
 
+**Crosshair**
+
+- [ ] A crosshair marks where the nose points. A second marker, switched on and off with a key, shows the direction of travel and disappears when the ship is stopped or moving backwards.
+
 **Tuning**
 
 - [ ] Top speed, drag and mouse sensitivity can be changed while flying, and a key restores the defaults.
 - [ ] Their current values are visible on screen, with the ship's speed and the last measured glide.
 - [ ] The values Ludo settles on are the defaults when M1 closes.
 
-**Ludo judges**
+**Ludo judges**, with the velocity marker off, so that he goes by feel and not by the instrument
 
 - [ ] The ship feels like a heavy hovercraft on wet ice with massive, instantaneous thrusters: not a spaceship in a vacuum, and not a person running on a floor. The glide is what tells you it has mass.
 - [ ] Pressing right while flying left at full speed feels crisp and elastic, like bouncing off an invisible bungee cord.
