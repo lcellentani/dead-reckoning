@@ -128,6 +128,7 @@ More checks wait under "Parked checks".
 - [ ] Firing feels instant on the shooter's screen; the server decides hits.
 - [ ] Hit, damage and death have clear visual and sound feedback.
 - [ ] **Ludo judges:** with two ships, every tunnel and room still has room to pass, dodge and circle. M1 only judged the sizes alone.
+- [ ] **Ludo judges:** in a fight, sliding up and down and rolling are worth using. In M1, alone in the level, he had no reason to.
 
 ## M4: A game
 
@@ -172,6 +173,7 @@ Cut from M1 on 2026-12-28, in Ludo's wording apart from small trims. Read the ma
 
 - **Ship customization:** enhancements or boosters that change flight values. Ludo flew with higher top speed, drag and mouse values, and there is room above the defaults. Glide is top speed divided by drag, so a faster ship also slides further. Each ship would then need its own flight values, known to both server and client, or prediction goes wrong. Mouse sensitivity is a player's preference on the client, so a faster-turning ship would need something else.
 - **Boost:** hold a key to fly faster. Tried on branch `try-boost`. Dropped from M1, since the ship itself is now fast enough; it could return as a customization.
+- **Auto-level to the nearest wall:** level to the closest wall of the cell the ship is in, not to the world's up. In a tunnel that runs straight up, the world's up says nothing about roll: a small move of the nose turns "level" upside down, and the ship rolls by itself. Ludo lost his orientation there with auto-level on.
 
 **Not kept as checks**
 

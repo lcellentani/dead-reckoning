@@ -12,10 +12,10 @@ Where will the agent fail or need me? Two or three guesses. Mark them right or w
 | M0 | Validating if moving the camera doesn't present artifacts such as jittering | As predicted, it was hard to ensure a jitter-free behavior without long sessions of interactive testing. In addition, we expanded the harness to include some new tests |
 | M0 | Properly enforcing architecture rule and ensure everything respects boundaries | No, the implementation didn't show anything of this |
 | M0 | Design and implement the module that sits between sim and render because I may not be able to properly communicate and explain my idea | No, the implementation didn't show anything of this |
-| M1 | We didn't have obstacles or more complex cells so the movement won't give enough sense of control and safety without heavy tweaking | |
-| M1 | Flying for long time, I will lose my orientation in the test level and auto-level alone won't fix it | |
-| M1 | The test level that combines arenas with tunnels will make the glide feels sluggish and muddy due to the variation of scenarios | |
-| M1 | Maintain the good sense of control over the ship requires engaging with too many controls/keys | |
+| M1 | We didn't have obstacles or more complex cells so the movement won't give enough sense of control and safety without heavy tweaking | Wrong, with one exception: in the room with the tight obstacles I didn't feel safe enough in control of the ship. Everywhere else it felt good. We also didn't have to tweak much, neither the movement parameters nor the sizes and the distribution of the spaces. |
+| M1 | Flying for long time, I will lose my orientation in the test level and auto-level alone won't fix it | Partly right. Without auto-level I didn't lose my orientation: the movement was tuned well, and fine-tuning it in a throwaway prototype first gave us a solid foundation. With auto-level on, I did. It worked when I stopped inside a room, but it was confusing in the tunnel that turns upwards. I wouldn't call the feature broken or wrong, though. |
+| M1 | The test level that combines arenas with tunnels will make the glide feels sluggish and muddy due to the variation of scenarios | Wrong. Fine-tuning the parameters in the throwaway prototype gave us a good model, and it held up in a level with rooms of different sizes. |
+| M1 | Maintain the good sense of control over the ship requires engaging with too many controls/keys | Partly right. I still don't really see the value of the keys for up and down. Maybe they are too far from the other keys, or the level design and the gameplay don't give me a reason to use them. Rolling feels similar, but there the problem isn't where the keys are: I just don't need to roll. |
 
 
 ## Interventions (Ludo writes the first three columns)
@@ -26,29 +26,44 @@ Every time you step in before a milestone is finished.
 | --- | --- | --- | --- |
 | 2026-12-27 | (Found by Claude, not an intervention.) The normal build hid a Direct3D warning | - | `windows-debug` preset, with a test that fails on any Direct3D warning |
 | 2026-12-27 | The grid seemed to subdivide while I moved the mouse in circles. Cause: uneven mouse turning, now fixed. Some extra lines remain, but that is a display effect, and we chose to keep the grid as it is | Yes. Taking part in the investigation, reading about the root cause and understanding the fix also taught me how things work and what reasoning went into the implementation | `mouse_motion_test.cpp`: an evenly moving mouse must turn the ship evenly at any frame rate |
-| 2026-12-28 | | | `CLAUDE.md`: for anything new on screen that moves, look at a series of frames, not one picture. `velocity_marker_test.cpp`: the marker never leaves the screen or jumps |
+| 2026-12-28 | The first iteration on the marker didn't work and it felt buggy. The second iteration on the feature solved all problems | After the first iteration the feature was not functionally broken, it was primarily the feeling that was communicating that was odd. I added the feature without proper design guidance so Claude didn't have checks to validate the behavior | `CLAUDE.md`: for anything new on screen that moves, look at a series of frames, not one picture. `velocity_marker_test.cpp`: the marker never leaves the screen or jumps |
 
-## Retrospectives (20 minutes, after each milestone)
+## Retrospectives (Ludo writes, newest first)
+
+Take 20 minutes after each milestone and answer four questions. Then change **one** thing in the harness.
 
 1. **Intent:** which acceptance check did not say what I meant?
-The checks we had worked as intended, but one was missing. We hit some trouble with jittering movement, and an acceptance check on smooth movement could have caught it during development. We ended up fixing the code and expanding the harness.
-
 2. **Harness:** what went wrong that a test or a written rule could have caught?
-The uneven mouse turning. Discussing it helped me to understand what was happening, and we ended up expanding the test coverage.
+3. **Trust:** were my predictions right? Where can I watch Claude less next time, and where more?
+4. **Understanding:** can I find any behaviour in about a minute?
+
+### M1: Flight
+
+**Intent:**
+
+**Harness:**
+
+**Trust:**
+
+**Understanding:**
+
+**One change to the harness:**
+
+### M0: Walking skeleton
+
+**Intent:** The checks we had worked as intended, but one was missing. We hit some trouble with jittering movement, and an acceptance check on smooth movement could have caught it during development. We ended up fixing the code and expanding the harness.
+
+**Harness:** The uneven mouse turning. Discussing it helped me to understand what was happening, and we ended up expanding the test coverage.
 
 The boost. I could not figure out why the input did not affect the movement. I had forgotten to add the new field to the messages exchanged between client and server, and nothing caught it: every test still passed.
 
-3. **Trust:** were my predictions right? Where can I watch Claude less next time, and where more?
-Only the first prediction, about jitter when moving the camera, was on point: we had to iterate a few times to get things in a good state. The other two parts were implemented correctly.
+**Trust:** Only the first prediction, about jitter when moving the camera, was on point: we had to iterate a few times to get things in a good state. The other two parts were implemented correctly.
 
 Less on module boundaries, more on how movement feels.
 
-4. **Understanding:** can I find any behaviour in about a minute?
-Not at first. As suggested, I implemented a small addition, a boost on Left Shift, and extended the test coverage. I struggled to understand how an input travels from client to server and back. However, I could track the chain of calls from `dead_reckoning.cpp` to `messages.cpp` to `step.cpp`, and this helped me to grasp the overall generated code.
+**Understanding:** Not at first. As suggested, I implemented a small addition, a boost on Left Shift, and extended the test coverage. I struggled to understand how an input travels from client to server and back. However, I could track the chain of calls from `dead_reckoning.cpp` to `messages.cpp` to `step.cpp`, and this helped me to grasp the overall generated code.
 
-Then change **one** thing in the harness and write it here.
-
-Add a check, as a build failure or a runtime validation, that detects when someone changes what client and server exchange without updating the messages. For example, adding or removing a field on `Input` or `Ship`. Added on 2026-12-28, after discussing it: `messages.cpp` unpacks each struct by naming every field, so a new one breaks the build there. If it is named but still not sent, "every field of a snapshot is sent" or its twin for inputs in `messages_test.cpp` fails.
+**One change to the harness:** Add a check, as a build failure or a runtime validation, that detects when someone changes what client and server exchange without updating the messages. For example, adding or removing a field on `Input` or `Ship`. Added on 2026-12-28, after discussing it: `messages.cpp` unpacks each struct by naming every field, so a new one breaks the build there. If it is named but still not sent, "every field of a snapshot is sent" or its twin for inputs in `messages_test.cpp` fails.
 
 ## Milestone briefs (Claude writes, newest first)
 
