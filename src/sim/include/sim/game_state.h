@@ -16,12 +16,17 @@ struct Ship {
     glm::vec3 position{0.0f};
     // Rotates from ship space to world space. Always unit length.
     glm::quat orientation{1.0f, 0.0f, 0.0f, 0.0f};
+
+    // Compares every field, also ones added later. The message tests rely on that.
+    bool operator==(const Ship&) const = default;
 };
 
 struct GameState {
     std::uint32_t tick = 0;
     // A ship is named by its index here, everywhere: messages, server, client.
     std::array<Ship, kMaxShips> ships;
+
+    bool operator==(const GameState&) const = default;
 };
 
 // From M2 the client saves and rewinds the state many times a second. That is a plain copy only while this holds.

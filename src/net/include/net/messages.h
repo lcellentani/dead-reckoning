@@ -22,6 +22,8 @@ struct Snapshot {
     sim::GameState state;
     // The index of the receiving player's own ship.
     int own_ship = 0;
+
+    bool operator==(const Snapshot&) const = default;
 };
 
 Packet write_snapshot(const Snapshot& snapshot);

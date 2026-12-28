@@ -91,7 +91,7 @@ Ludo has not written netcode before. This small program exists so he can judge M
 
 ## M2: Two ships
 
-One more check waits under "Parked checks".
+More checks wait under "Parked checks".
 
 - [ ] A dedicated server in WSL2 and two Windows clients run as separate processes and connect over UDP.
 - [ ] Own ship is predicted and reconciled; the other ship is interpolated.
@@ -123,6 +123,7 @@ Cut from M1 on 2026-12-28, in Ludo's wording apart from small trims. Read the ma
 **For M2, when there is a second ship**
 
 - Colliding with enemies or other players transfers a crisp, mutual impulse, so both ships bounce apart cleanly rather than overlapping or passing through each other.
+- A client and a server built from different versions refuse to connect, and say why. (Added by Claude: the tests for unsent fields cannot see this.)
 
 **For M4, when a level is designed for playing**
 

@@ -2,6 +2,8 @@
 
 #include <doctest/doctest.h>
 
+#include <array>
+#include <bit>
 #include <cstddef>
 #include <limits>
 
@@ -18,7 +20,34 @@ net::Snapshot two_ship_snapshot() {
     return snapshot;
 }
 
+// A value with every byte set, so that no field has its default. It names no field, so it covers ones added later.
+// The byte is 1 because most others are not a valid bool.
+template <typename T>
+T poisoned() {
+    std::array<std::byte, sizeof(T)> bytes;
+    bytes.fill(std::byte{1});
+    return std::bit_cast<T>(bytes);
+}
+
 }  // namespace
+
+// If one of these two fails, a field was added but is not written or not read in messages.cpp. If it is left out on
+// purpose, set it to its default in `sent` here, and say why.
+TEST_CASE("every field of an input is sent") {
+    const auto sent = poisoned<sim::Input>();
+    const auto received = net::read_input(net::write_input(sent));
+    REQUIRE(received.has_value());
+    CHECK((*received == sent));
+}
+
+TEST_CASE("every field of a snapshot is sent") {
+    auto sent = poisoned<net::Snapshot>();
+    // The poison is not a valid index.
+    sent.own_ship = 3;
+    const auto received = net::read_snapshot(net::write_snapshot(sent));
+    REQUIRE(received.has_value());
+    CHECK((*received == sent));
+}
 
 TEST_CASE("an input survives the trip") {
     const sim::Input sent{.tick = 0x01020304, .move = {0.25f, -1.0f, 0.0f}, .turn = {1.0f, 0.5f, -0.5f}};

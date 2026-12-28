@@ -14,6 +14,9 @@ struct Input {
     glm::vec3 move{0.0f};
     // Around the ship's axes, by the right-hand rule: +X nose up, +Y nose left, +Z roll left.
     glm::vec3 turn{0.0f};
+
+    // Compares every field, also ones added later. The message tests rely on that.
+    bool operator==(const Input&) const = default;
 };
 
 }  // namespace dr::sim

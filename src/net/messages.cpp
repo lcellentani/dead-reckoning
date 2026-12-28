@@ -25,6 +25,10 @@ void expect_type(ByteReader& reader, MessageType type) {
     }
 }
 
+// The functions below unpack each struct by naming all its fields. If a field is added, they stop compiling until it is
+// named here. Then write it and read it, or leave it out and say why. messages_test.cpp catches one that is named but
+// forgotten.
+
 bool read_whole_packet(const ByteReader& reader) {
     return reader.ok && reader.remaining.empty();
 }
@@ -34,9 +38,10 @@ bool read_whole_packet(const ByteReader& reader) {
 Packet write_input(const sim::Input& input) {
     Packet packet;
     write_type(packet, MessageType::Input);
-    write_u32(packet, input.tick);
-    write_vec3(packet, input.move);
-    write_vec3(packet, input.turn);
+    const auto& [tick, move, turn] = input;
+    write_u32(packet, tick);
+    write_vec3(packet, move);
+    write_vec3(packet, turn);
     return packet;
 }
 
@@ -44,9 +49,10 @@ std::optional<sim::Input> read_input(const Packet& packet) {
     ByteReader reader{.remaining = packet};
     expect_type(reader, MessageType::Input);
     sim::Input input;
-    input.tick = read_u32(reader);
-    input.move = read_vec3(reader);
-    input.turn = read_vec3(reader);
+    auto& [tick, move, turn] = input;
+    tick = read_u32(reader);
+    move = read_vec3(reader);
+    turn = read_vec3(reader);
     if (!read_whole_packet(reader)) {
         return std::nullopt;
     }
@@ -56,16 +62,20 @@ std::optional<sim::Input> read_input(const Packet& packet) {
 Packet write_snapshot(const Snapshot& snapshot) {
     Packet packet;
     write_type(packet, MessageType::Snapshot);
-    write_u32(packet, snapshot.state.tick);
-    write_u8(packet, static_cast<std::uint8_t>(snapshot.own_ship));
+    const auto& [state, own_ship] = snapshot;
+    const auto& [tick, ships] = state;
+    write_u32(packet, tick);
+    write_u8(packet, static_cast<std::uint8_t>(own_ship));
 
-    write_u8(packet, static_cast<std::uint8_t>(std::ranges::count(snapshot.state.ships, true, &sim::Ship::active)));
+    write_u8(packet, static_cast<std::uint8_t>(std::ranges::count(ships, true, &sim::Ship::active)));
     std::uint8_t index = 0;
-    for (const sim::Ship& ship : snapshot.state.ships) {
-        if (ship.active) {
+    for (const sim::Ship& ship : ships) {
+        // `active` is not written: only active ships are sent.
+        const auto& [active, position, orientation] = ship;
+        if (active) {
             write_u8(packet, index);
-            write_vec3(packet, ship.position);
-            write_quat(packet, ship.orientation);
+            write_vec3(packet, position);
+            write_quat(packet, orientation);
         }
         ++index;
     }
@@ -76,8 +86,10 @@ std::optional<Snapshot> read_snapshot(const Packet& packet) {
     ByteReader reader{.remaining = packet};
     expect_type(reader, MessageType::Snapshot);
     Snapshot snapshot;
-    snapshot.state.tick = read_u32(reader);
-    snapshot.own_ship = read_u8(reader);
+    auto& [state, own_ship] = snapshot;
+    auto& [tick, ships] = state;
+    tick = read_u32(reader);
+    own_ship = read_u8(reader);
 
     const int ship_count = read_u8(reader);
     for (int i = 0; i < ship_count && reader.ok; ++i) {
@@ -85,12 +97,12 @@ std::optional<Snapshot> read_snapshot(const Packet& packet) {
         if (index >= sim::kMaxShips) {
             return std::nullopt;
         }
-        sim::Ship& ship = snapshot.state.ships[index];
-        ship.active = true;
-        ship.position = read_vec3(reader);
-        ship.orientation = read_quat(reader);
+        auto& [active, position, orientation] = ships[index];
+        active = true;
+        position = read_vec3(reader);
+        orientation = read_quat(reader);
     }
-    if (!read_whole_packet(reader) || snapshot.own_ship >= sim::kMaxShips) {
+    if (!read_whole_packet(reader) || own_ship >= sim::kMaxShips) {
         return std::nullopt;
     }
     return snapshot;

@@ -43,7 +43,7 @@ Not at first. As suggested, I implemented a small addition, a boost on Left Shif
 
 Then change **one** thing in the harness and write it here.
 
-Add a check, as a build failure or a runtime validation, that detects when someone changes what client and server exchange without updating the messages. For example, adding or removing a field on `Input` or `Ship`. Not added yet: we discuss how to do it first.
+Add a check, as a build failure or a runtime validation, that detects when someone changes what client and server exchange without updating the messages. For example, adding or removing a field on `Input` or `Ship`. Added on 2026-12-28, after discussing it: `messages.cpp` unpacks each struct by naming every field, so a new one breaks the build there. If it is named but still not sent, "every field of a snapshot is sent" or its twin for inputs in `messages_test.cpp` fails.
 
 ## Milestone briefs (Claude writes, newest first)
 
