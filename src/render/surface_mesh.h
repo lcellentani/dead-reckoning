@@ -17,6 +17,9 @@ struct SurfaceVertex {
     glm::vec2 grid;
 };
 
+// Adds the triangles of one face, visible from the side its normal points to.
+void append_face(std::vector<SurfaceVertex>& vertices, const world::Face& face);
+
 // Three vertices per triangle, counter-clockwise from the side you can see. No index buffer: there is little to save,
 // because corners that share a position differ in normal and colour.
 std::vector<SurfaceVertex> make_level_mesh(const world::Level& level);

@@ -30,6 +30,8 @@ private:
     net::FakeLink link_;
     server::Server server_;
     client::Session session_;
+    // The client has its own copy, because with a real network it cannot reach into the server.
+    world::Level client_level_;
     client::FlightMeter meter_;
     scene::SceneHistory scenes_;
 };

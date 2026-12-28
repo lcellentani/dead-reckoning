@@ -45,6 +45,8 @@ struct Scene {
     Pose camera;
     // The ships to draw. The one the camera sits in is not among them.
     std::vector<SceneShip> ships;
+    // Show how the level is cut into cells, instead of its own colours.
+    bool cell_view = false;
     Hud hud{};
 };
 

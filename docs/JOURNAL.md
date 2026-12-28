@@ -68,6 +68,7 @@ Added by the `milestone-brief` skill.
 - A loop of four rooms and four tunnels, about 300 m long. A test pilot flies it in 19 s.
 - Mouse turning that is exact at any frame rate, and keys that turn softly.
 - A crosshair, a velocity marker, and flight values that can be changed while flying.
+- A cell view, on C, that shows how the level is cut into cells.
 
 **Read these, in this order**
 

@@ -69,6 +69,10 @@ The numbers are the starting defaults, with drag at 2.9 per second and the mouse
 
 - [x] A crosshair marks where the nose points. A second marker, switched on and off with a key, shows the direction of travel: a circle around the point the ship is flying to, or an arrow at the edge of the screen when that point is out of view. While the ship moves there is always one of the two, and it fades out as the ship stops.
 
+**Cell view** (added while M1 was under way, because Ludo wanted to see what a cell is)
+
+- [x] A key shows how the level is cut into cells: the walls take the colour of their cell, no two cells joined by a portal share a colour, and every portal has a bright frame. The screen names the cell the ship is in, with its number of walls and portals.
+
 **Tuning**
 
 - [x] Top speed, drag and mouse sensitivity can be changed while flying, and a key restores the defaults.

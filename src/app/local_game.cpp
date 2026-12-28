@@ -9,7 +9,8 @@
 
 namespace dr::app {
 
-LocalGame::LocalGame(const world::Level& level, const net::FakeLinkSettings& link_settings) : link_(link_settings) {
+LocalGame::LocalGame(const world::Level& level, const net::FakeLinkSettings& link_settings)
+    : link_(link_settings), client_level_(level) {
     server_.level = level;
     server::add_player(server_, link_.server_end());
 }
@@ -27,7 +28,8 @@ void LocalGame::tick(const sim::Input& input, const client::PlayerSettings& sett
         const sim::Ship& own_ship = state.ships[static_cast<std::size_t>(session_.snapshot->own_ship)];
         client::update(meter_, input, own_ship, state);
         scene::Scene scene = client::write_scene(*session_.snapshot);
-        scene.hud = client::write_hud(own_ship, state.flight, meter_, settings);
+        scene.hud = client::write_hud(own_ship, state.flight, meter_, settings, client_level_);
+        scene.cell_view = settings.cell_view;
         scene::push(scenes_, std::move(scene));
     }
 }

@@ -73,3 +73,11 @@ TEST_CASE("the depth of a point inside the level") {
 TEST_CASE("a level without cells is empty space") {
     CHECK_FALSE(world::deepest_contact({}, {1.0f, 2.0f, 3.0f}, 1.0f));
 }
+
+TEST_CASE("every cell is found from its middle, and a level without cells has none") {
+    const world::Level level = room_with_column();
+    for (std::size_t i = 0; i < level.cells.size(); ++i) {
+        CHECK(world::cell_at(level, world::middle_of(level.cells[i])) == static_cast<int>(i));
+    }
+    CHECK(world::cell_at({}, {}) == -1);
+}

@@ -5,8 +5,6 @@
 
 namespace dr::render {
 
-namespace {
-
 void append_face(std::vector<SurfaceVertex>& vertices, const world::Face& face) {
     const glm::vec3 normal = face.normal;
     const glm::vec3 origin = face.corners[0];
@@ -26,8 +24,6 @@ void append_face(std::vector<SurfaceVertex>& vertices, const world::Face& face) 
         append(face.corners[i]);
     }
 }
-
-}  // namespace
 
 std::vector<SurfaceVertex> make_level_mesh(const world::Level& level) {
     std::vector<SurfaceVertex> vertices;

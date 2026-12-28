@@ -15,6 +15,7 @@ struct PlayerSettings {
     bool invert_mouse_pitch = false;
     bool auto_level = false;
     bool velocity_marker = false;
+    bool cell_view = false;
 };
 
 // One press of a tuning key.
@@ -30,6 +31,7 @@ enum class Adjustment {
     ToggleInvertMousePitch,
     ToggleAutoLevel,
     ToggleVelocityMarker,
+    ToggleCellView,
     // The flight values and the mouse sensitivity. The switches stay as they are.
     RestoreDefaults,
 };

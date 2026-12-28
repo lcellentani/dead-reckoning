@@ -13,6 +13,7 @@
 #include <stdexcept>
 #include <vector>
 
+#include "cell_view.h"
 #include "hud_painter.h"
 #include "shaders/surface_pixel_shader.h"
 #include "shaders/surface_vertex_shader.h"
@@ -180,6 +181,9 @@ void Renderer::create_pipeline() {
 void Renderer::upload_meshes(const world::Level& level) {
     std::vector<SurfaceVertex> vertices = make_level_mesh(level);
     level_vertex_count_ = static_cast<std::uint32_t>(vertices.size());
+    const std::vector<SurfaceVertex> cell_view = make_cell_view_mesh(level);
+    cell_view_vertex_count_ = static_cast<std::uint32_t>(cell_view.size());
+    vertices.insert(vertices.end(), cell_view.begin(), cell_view.end());
     const std::vector<SurfaceVertex> ship = make_ship_mesh();
     ship_vertex_count_ = static_cast<std::uint32_t>(ship.size());
     vertices.insert(vertices.end(), ship.begin(), ship.end());
@@ -239,12 +243,16 @@ void Renderer::draw_surfaces(SDL_GPUCommandBuffer* commands, const Target& targe
 
     VertexUniforms vertex_uniforms{.clip_from_world = clip_from_world, .world_from_model = glm::mat4(1.0f)};
     SDL_PushGPUVertexUniformData(commands, 0, &vertex_uniforms, sizeof(vertex_uniforms));
-    SDL_DrawGPUPrimitives(pass, level_vertex_count_, 1, 0, 0);
+    if (scene.cell_view) {
+        SDL_DrawGPUPrimitives(pass, cell_view_vertex_count_, 1, level_vertex_count_, 0);
+    } else {
+        SDL_DrawGPUPrimitives(pass, level_vertex_count_, 1, 0, 0);
+    }
 
     for (const scene::SceneShip& ship : scene.ships) {
         vertex_uniforms.world_from_model = world_from_pose(ship.pose);
         SDL_PushGPUVertexUniformData(commands, 0, &vertex_uniforms, sizeof(vertex_uniforms));
-        SDL_DrawGPUPrimitives(pass, ship_vertex_count_, 1, level_vertex_count_, 0);
+        SDL_DrawGPUPrimitives(pass, ship_vertex_count_, 1, level_vertex_count_ + cell_view_vertex_count_, 0);
     }
     SDL_EndGPURenderPass(pass);
 }

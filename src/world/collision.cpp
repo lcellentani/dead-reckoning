@@ -67,7 +67,7 @@ glm::vec3 closest_on_face(const Face& face, glm::vec3 point) {
 }  // namespace
 
 std::optional<Contact> deepest_contact(const Level& level, glm::vec3 center, float radius) {
-    const int start = find_cell(level, center).cell;
+    const int start = cell_at(level, center);
     if (start < 0) {
         return std::nullopt;
     }
@@ -96,6 +96,10 @@ std::optional<Contact> deepest_contact(const Level& level, glm::vec3 center, flo
         }
     }
     return deepest;
+}
+
+int cell_at(const Level& level, glm::vec3 point) {
+    return find_cell(level, point).cell;
 }
 
 float depth_inside(const Level& level, glm::vec3 point) {

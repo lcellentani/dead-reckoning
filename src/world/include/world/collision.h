@@ -24,6 +24,10 @@ struct Contact {
 // be inside the level. A level without cells is empty space.
 std::optional<Contact> deepest_contact(const Level& level, glm::vec3 center, float radius);
 
+// The index of the cell the point is in, or -1 if the level has no cells. For a point outside every cell, the one it is
+// least far outside of.
+int cell_at(const Level& level, glm::vec3 point);
+
 // How far inside the level the point is: the distance to the nearest side of the cell it is in, portals included.
 // Negative if it is outside every cell.
 float depth_inside(const Level& level, glm::vec3 point);

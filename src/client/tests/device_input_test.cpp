@@ -103,3 +103,19 @@ TEST_CASE("a tuning key works once per press") {
     client::collect_events(devices, *dummy.window);
     CHECK(devices.adjustments.empty());
 }
+
+TEST_CASE("C switches the cell view on, and C again switches it off") {
+    DummyWindow dummy;
+    client::DeviceInput devices;
+    sim::Flight flight;
+    client::PlayerSettings settings;
+    for (const bool expected : {true, false}) {
+        push_key(SDL_SCANCODE_C, true);
+        push_key(SDL_SCANCODE_C, false);
+        client::collect_events(devices, *dummy.window);
+        for (const client::Adjustment adjustment : devices.adjustments) {
+            client::adjust(adjustment, flight, settings);
+        }
+        CHECK(settings.cell_view == expected);
+    }
+}

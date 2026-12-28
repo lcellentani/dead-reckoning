@@ -62,9 +62,10 @@ private:
     SDL_Window* window_ = nullptr;
     SDL_GPUDevice* device_ = nullptr;
     SDL_GPUGraphicsPipeline* pipeline_ = nullptr;
-    // The level's vertices, followed by those of the ship.
+    // The vertices of the level, then those of its cell view, then those of the ship.
     SDL_GPUBuffer* vertices_ = nullptr;
     std::uint32_t level_vertex_count_ = 0;
+    std::uint32_t cell_view_vertex_count_ = 0;
     std::uint32_t ship_vertex_count_ = 0;
     std::unique_ptr<HudPainter> hud_painter_;
     // Replaced when the window changes size.

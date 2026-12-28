@@ -89,6 +89,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | How does a cell get drawn, or skipped? | `Renderer::draw_surfaces` in `src/render/renderer.cpp`. Nothing is skipped yet |
 | Where is the level built, and where are its sizes? | `src/world/test_level.cpp`. The sizes are in `src/world/include/world/test_level.h` |
 | How are rooms, tunnels and obstacles turned into cells? | `src/world/level_builder.cpp` |
+| How do I see the cells while flying? | Press C. `src/render/cell_view.cpp` makes that picture |
 | Which key does what? | The two tables in `src/client/device_input.cpp` |
 | How do keys and the mouse become an input? | `src/client/controls.cpp` |
 | Who draws the text, crosshair and velocity marker? | `src/client/write_hud.cpp` decides what, `src/render/hud_painter.cpp` draws it |
@@ -102,6 +103,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | Cell | A convex room or tunnel piece. A level is a graph of cells. |
 | Face | One flat wall of a cell, floor and ceiling included. |
 | Portal | A cell face that opens into another cell. |
+| Cell view | The level drawn with a colour per cell and a frame around every portal. For reading and building levels, not for play. |
 | Opening | Where a tunnel meets a room: a hole in the room's wall, filled by a portal. |
 | Obstacle | A solid box inside a room. The cells go around it. |
 | Ship | What a player flies. Named by its index in `GameState::ships`, everywhere. |

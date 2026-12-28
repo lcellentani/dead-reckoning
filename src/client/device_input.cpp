@@ -43,6 +43,7 @@ constexpr TuningKey kTuningKeys[] = {
     {SDL_SCANCODE_I, Adjustment::ToggleInvertMousePitch},
     {SDL_SCANCODE_L, Adjustment::ToggleAutoLevel},
     {SDL_SCANCODE_V, Adjustment::ToggleVelocityMarker},
+    {SDL_SCANCODE_C, Adjustment::ToggleCellView},
     {SDL_SCANCODE_0, Adjustment::RestoreDefaults},
 };
 

@@ -1,6 +1,6 @@
-target_sources(dr_render PRIVATE hud_painter.cpp renderer.cpp surface_mesh.cpp velocity_marker.cpp)
+target_sources(dr_render PRIVATE cell_view.cpp hud_painter.cpp renderer.cpp surface_mesh.cpp velocity_marker.cpp)
 target_link_libraries(dr_render PRIVATE SDL3::SDL3 imgui)
-dr_module_tests(render tests/velocity_marker_test.cpp)
+dr_module_tests(render tests/cell_view_test.cpp tests/velocity_marker_test.cpp)
 
 # dxc turns HLSL into DXIL, the bytecode Direct3D 12 takes. It comes with the Windows SDK. See decision 12.
 file(GLOB sdk_tools "$ENV{ProgramFiles\(x86\)}/Windows Kits/10/bin/10.*/x64")

@@ -49,6 +49,9 @@ void adjust(Adjustment adjustment, sim::Flight& flight, PlayerSettings& settings
         case Adjustment::ToggleVelocityMarker:
             settings.velocity_marker = !settings.velocity_marker;
             break;
+        case Adjustment::ToggleCellView:
+            settings.cell_view = !settings.cell_view;
+            break;
         case Adjustment::RestoreDefaults:
             flight = {};
             settings.mouse_yaw = PlayerSettings{}.mouse_yaw;
