@@ -43,7 +43,9 @@ Take 20 minutes after each milestone and answer four questions. Then change **on
 
 **Harness:** `make_input`, which quietly changed one of its arguments. The rule against it was already there, but it had not been battle-tested in real code yet, so I think that's fair. We should assume that we refine such rules with practice.
 
-**Trust:**
+**Trust:** Two predictions were wrong and two partly right.
+
+Less on flight and collision numbers, more on look and feel.
 
 **Understanding:**
 
