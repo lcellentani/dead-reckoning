@@ -127,6 +127,7 @@ More checks wait under "Parked checks".
 - [ ] Shields, death, respawn, score.
 - [ ] Firing feels instant on the shooter's screen; the server decides hits.
 - [ ] Hit, damage and death have clear visual and sound feedback.
+- [ ] **Ludo judges:** with two ships, every tunnel and room still has room to pass, dodge and circle. M1 only judged the sizes alone.
 
 ## M4: A game
 
@@ -134,6 +135,7 @@ Starts with a decision: co-op against AI enemies, or player-versus-player deathm
 
 - [ ] A session runs from joining to a result screen.
 - [ ] One level is designed for playing, not for testing.
+- [ ] With objects in place, every passage keeps the clear space that M1 and M3 found right.
 - [ ] Two machines play a full session over a real network.
 - [ ] **Ludo judges:** someone else asks to play again.
 
