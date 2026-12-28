@@ -16,7 +16,7 @@
 #include "client/window.h"
 #include "render/renderer.h"
 #include "sim/tick.h"
-#include "world/test_room.h"
+#include "world/test_level.h"
 
 namespace {
 
@@ -72,7 +72,7 @@ int main(int argc, char** argv) {
         return 2;
     }
     try {
-        const world::Level level = world::make_test_room();
+        const world::Level level = world::make_test_level();
         app::LocalGame game(level, {});
         client::Window window;
         render::Renderer renderer(window.handle(), level);

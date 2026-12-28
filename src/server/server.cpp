@@ -23,8 +23,8 @@ void receive_inputs(Player& player) {
 
 }  // namespace
 
-bool add_player(Server& server, const world::Level& level, net::Link& link) {
-    const std::optional<int> ship = sim::spawn_ship(server.state, level);
+bool add_player(Server& server, net::Link& link) {
+    const std::optional<int> ship = sim::spawn_ship(server.state, server.level);
     if (!ship) {
         return false;
     }
@@ -39,7 +39,7 @@ void tick(Server& server) {
         inputs[static_cast<std::size_t>(player.ship)] = player.input;
     }
 
-    server.state = sim::step(server.state, inputs);
+    server.state = sim::step(server.state, inputs, server.level);
 
     for (const Player& player : server.players) {
         player.link->send(net::write_snapshot({.state = server.state, .own_ship = player.ship}));

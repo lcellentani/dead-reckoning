@@ -6,7 +6,8 @@
 namespace dr::app {
 
 LocalGame::LocalGame(const world::Level& level, const net::FakeLinkSettings& link_settings) : link_(link_settings) {
-    server::add_player(server_, level, link_.server_end());
+    server_.level = level;
+    server::add_player(server_, link_.server_end());
 }
 
 void LocalGame::tick(const sim::Input& input) {

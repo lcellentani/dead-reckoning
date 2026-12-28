@@ -2,16 +2,16 @@
 
 #include <SDL3/SDL.h>
 
-#include <glm/common.hpp>
-
 #include "client/mouse_motion.h"
+#include "sim/tick.h"
 
 namespace dr::client {
 
 namespace {
 
-// How much of the full turning speed one pixel of mouse motion per tick asks for.
-constexpr float kMouseSensitivity = 0.03f;
+// Radians per count of mouse motion: 0.047 degrees.
+constexpr float kMouseSensitivity = 0.00082f;
+constexpr float kKeyTurnSpeed = 2.5f;  // rad/s
 
 // -1, 0 or 1.
 float key_axis(SDL_Scancode negative, SDL_Scancode positive) {
@@ -36,16 +36,16 @@ void collect_events(DeviceInput& devices) {
 
 sim::Input take_input(DeviceInput& devices, int ticks_due, float fraction) {
     // Screen Y points down and turning is positive to the left, so both signs flip.
-    const glm::vec2 mouse_turn = -take_mouse_motion(devices.mouse_motion, ticks_due, fraction) * kMouseSensitivity;
+    const glm::vec2 mouse_turn = -take_mouse_motion(devices.mouse_motion, ticks_due, fraction) * kMouseSensitivity /
+                                 static_cast<float>(sim::kTickSeconds);
 
     sim::Input input;
     input.move.x = key_axis(SDL_SCANCODE_A, SDL_SCANCODE_D);
     input.move.y = key_axis(SDL_SCANCODE_LCTRL, SDL_SCANCODE_SPACE);
     input.move.z = key_axis(SDL_SCANCODE_W, SDL_SCANCODE_S);
-    input.turn.x = key_axis(SDL_SCANCODE_DOWN, SDL_SCANCODE_UP) + mouse_turn.y;
-    input.turn.y = key_axis(SDL_SCANCODE_RIGHT, SDL_SCANCODE_LEFT) + mouse_turn.x;
-    input.turn.z = key_axis(SDL_SCANCODE_E, SDL_SCANCODE_Q);
-    input.turn = glm::clamp(input.turn, -1.0f, 1.0f);
+    input.turn.x = kKeyTurnSpeed * key_axis(SDL_SCANCODE_DOWN, SDL_SCANCODE_UP) + mouse_turn.y;
+    input.turn.y = kKeyTurnSpeed * key_axis(SDL_SCANCODE_RIGHT, SDL_SCANCODE_LEFT) + mouse_turn.x;
+    input.turn.z = kKeyTurnSpeed * key_axis(SDL_SCANCODE_E, SDL_SCANCODE_Q);
     return input;
 }
 

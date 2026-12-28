@@ -97,7 +97,7 @@ TEST_CASE("a ship index outside the state is refused") {
     CHECK_FALSE(net::read_snapshot(net::write_snapshot(snapshot)).has_value());
 
     net::Packet packet = net::write_snapshot(two_ship_snapshot());
-    // The first ship's index comes after the type, the tick, own_ship and the ship count.
-    packet.at(7) = std::byte{200};
+    // The first ship's index comes after the type, the tick, the flight values, own_ship and the ship count.
+    packet.at(15) = std::byte{200};
     CHECK_FALSE(net::read_snapshot(packet).has_value());
 }
