@@ -39,7 +39,7 @@ Take 20 minutes after each milestone and answer four questions. Then change **on
 
 ### M1: Flight
 
-**Intent:**
+**Intent:** The velocity marker. I introduced it with the crosshair right before we started M1, and its requirements and checks were not as clear and fleshed out as those for the movement. For the movement, I wrote a list of checks, we cut part of it, and then we built a prototype to translate feeling into numbers. The marker never went through that.
 
 **Harness:**
 
@@ -47,7 +47,7 @@ Take 20 minutes after each milestone and answer four questions. Then change **on
 
 **Understanding:**
 
-**One change to the harness:**
+**One change to the harness:** Whenever we introduce a new feature, small or big, we assess whether it needs a small throwaway first, to nail the requirements and write good checks. Added to `CLAUDE.md` under "How we work" on 2026-12-29.
 
 ### M0: Walking skeleton
 

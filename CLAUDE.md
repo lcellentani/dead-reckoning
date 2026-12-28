@@ -28,6 +28,8 @@ Stop and ask only for a one-way door:
 
 For every other choice, pick one, move on, and record it in `docs/DECISIONS.md` if a reader would later ask "why is it like this?".
 
+Before a new feature or check goes into a milestone, however small, say whether it needs a throwaway version first. It does when a check depends on how something feels or looks, and nobody can write down the numbers or the behaviour yet. A throwaway lives on its own branch, is never merged, and ends in checks that say what Ludo wants.
+
 ## The harness
 
 The harness is everything that keeps your work right without Ludo watching. Guides steer you beforehand: this file, `docs/`, the skills. Sensors tell you afterwards: tests, build rules, screenshots, debug output.
