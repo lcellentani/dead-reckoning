@@ -13,10 +13,11 @@ namespace dr::world {
 struct TestLevelSizes {
     glm::vec3 small_room{16.0f, 12.0f, 16.0f};
     float straight_tunnel_width = 8.0f;
-    glm::vec3 medium_arena{32.0f, 20.0f, 32.0f};
+    glm::vec3 medium_arena{36.0f, 20.0f, 36.0f};
     float column_width = 3.0f;
     // From the middle of the arena to the middle of each of its four columns, along X and along Z.
-    float column_offset = 10.0f;
+    // This leaves 8 m to the walls, as wide as the straight tunnel. With 4.5 m, Ludo could not fly around one.
+    float column_offset = 8.5f;
     float curved_tunnel_width = 12.0f;
     // To the middle of the tunnel. It also decides how long the straight tunnel is.
     float curve_radius = 30.0f;
