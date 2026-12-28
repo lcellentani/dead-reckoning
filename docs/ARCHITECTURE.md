@@ -6,19 +6,19 @@ Reading this page should take five minutes. If it grows past that, cut it.
 
 The game is a function: `step(state, inputs) -> state`, run 60 times a second. The server runs it and is always right. Each client runs the same function early for its own ship, so controls feel instant, and corrects itself when the server disagrees. Everything else is either getting inputs in or getting pixels out. Single-player is a server and a client in one process, so there is only one code path.
 
-Not built yet: prediction, reconciliation, interpolation and UDP (M2), portals and collision (M1), HUD. They are marked below.
+Not built yet: prediction, reconciliation, interpolation and UDP (M2). They are marked below.
 
 ## Modules
 
 | Module | Owns | Does not know about |
 | --- | --- | --- |
-| `world` | Level geometry as cells. M1: portals, collision queries | Ships, players, network |
-| `sim` | Game state and rules. Now a placeholder ship; M1: flight; M3: weapons, damage, score | Network, rendering, wall-clock time |
+| `world` | Level geometry as cells and portals, building it, finding the walls something touches | Ships, players, network |
+| `sim` | Game state and rules: flight, hitting walls. M3: weapons, damage, score | Network, rendering, wall-clock time |
 | `net` | Messages, serialization, transport, the fake test link | Rendering, input devices |
-| `server` | The authoritative sim, connected players, snapshots | Rendering |
+| `server` | The authoritative sim, the level it runs in, connected players, snapshots | Rendering |
 | `scene` | The `Scene` struct, the last two `Scene`s, blending them | `sim`, network, GPU |
-| `render` | GPU resources, drawing a blended `Scene` and the level | `sim`, network, where a `Scene` comes from |
-| `client` | Window, input, writing the `Scene`. M2: prediction, interpolation. Later: HUD | Server internals |
+| `render` | GPU resources, drawing the level, a blended `Scene` and its `Hud` | `sim`, network, where a `Scene` comes from |
+| `client` | Window, input, player settings, writing the `Scene` and its `Hud`. M2: prediction, interpolation | Server internals |
 | `app` | The `main()` functions: which modules a program starts, and how they are linked up | Nothing, but it holds no game logic |
 
 ## Dependency rule
@@ -59,14 +59,14 @@ src/sim/tests/         its tests, which become the program dr_sim_tests
 
 Steps in *italics* arrive in M2.
 
-1. `client` samples devices into an `Input`, stamped with a tick number.
+1. `client` turns held keys and this tick's share of the mouse motion into an `Input`, stamped with a tick number.
 2. *`client` applies it to its own ship now (prediction) and keeps it in a history.*
 3. `client` sends it over the link. *It sends the last few, so one lost packet does no harm.*
-4. `server` runs `sim::step` with the newest input it has from each player, using the previous one again if none arrived. *How early inputs must arrive, and what happens to late ones, is to be decided before M2.*
+4. `server` runs `sim::step` (turn, thrust, move, and off the walls) with the newest input it has from each player, using the previous one again if none arrived. *How early inputs must arrive, and what happens to late ones, is to be decided before M2.*
 5. `server` sends each player a `Snapshot`: the state, and which ship is theirs. *Also the last input it processed.*
 6. *`client` rewinds its ship to the snapshot, replays the inputs the server has not seen yet, and hides any small jump.*
 7. `client` places every ship where the newest snapshot has it. *It places other ships slightly in the past, interpolated between two snapshots.*
-8. `client` writes the result into one `Scene`.
+8. `client` writes the result into one `Scene`, with the text and marks of the `Hud`.
 
 Separately, at any frame rate, `render` draws a blend of the last two `Scene`s.
 
@@ -78,18 +78,21 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | --- | --- |
 | Where does the program start, and what is the main loop? | `src/app/dead_reckoning.cpp` |
 | What happens in one tick, on both sides? | `LocalGame::tick` in `src/app/local_game.cpp` |
-| How does the ship fly? | `move_ship` in `src/sim/step.cpp` (placeholder until M1) |
-| How does a ship collide with a wall? | Not yet (M1) |
+| How does the ship fly? | `src/sim/flight.cpp` |
+| How does a ship collide with a wall? | `move_ship` in `src/sim/wall_hit.cpp`, then `deepest_contact` in `src/world/collision.cpp` |
 | What happens when I fire? | Not yet (M3) |
 | What is in a packet? | `src/net/include/net/messages.h` |
 | How do latency, jitter and loss work? | `src/net/fake_link.cpp` |
 | Where is a misprediction corrected? | Not yet (M2) |
-| How is motion smooth when frames and ticks do not line up? | `src/client/tick_clock.cpp`, then `src/scene/scene_history.cpp`. For the mouse, `src/client/include/client/mouse_motion.h` |
+| How is motion smooth when frames and ticks do not line up? | `src/client/tick_clock.cpp`, then `src/scene/scene_history.cpp`. For the mouse, `src/client/mouse_motion.cpp` |
 | What does the player see, given a snapshot? | `src/client/write_scene.cpp` |
 | How does a cell get drawn, or skipped? | `Renderer::draw_surfaces` in `src/render/renderer.cpp`. Nothing is skipped yet |
-| Where is the test room built? | `src/world/test_room.cpp` |
-| Which key does what? | `take_input` in `src/client/device_input.cpp` |
-| Which numbers do I change to tune the feel? | `kMoveSpeed` and `kTurnSpeed` in `src/sim/step.cpp`; `kMouseSensitivity` in `src/client/device_input.cpp` |
+| Where is the level built, and where are its sizes? | `src/world/test_level.cpp`. The sizes are in `src/world/include/world/test_level.h` |
+| How are rooms, tunnels and obstacles turned into cells? | `src/world/level_builder.cpp` |
+| Which key does what? | The two tables in `src/client/device_input.cpp` |
+| How do keys and the mouse become an input? | `src/client/controls.cpp` |
+| Who draws the text, crosshair and velocity marker? | `src/client/write_hud.cpp` decides what, `src/render/hud_painter.cpp` draws it |
+| Which numbers do I change to tune the feel? | `Flight` in `src/sim/include/sim/game_state.h`; the constants in `src/sim/include/sim/flight.h` and `wall_hit.h`; the mouse in `src/client/include/client/player_settings.h` |
 
 ## Glossary
 
@@ -99,12 +102,19 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | Cell | A convex room or tunnel piece. A level is a graph of cells. |
 | Face | One flat wall of a cell, floor and ceiling included. |
 | Portal | A cell face that opens into another cell. |
+| Opening | Where a tunnel meets a room: a hole in the room's wall, filled by a portal. |
+| Obstacle | A solid box inside a room. The cells go around it. |
 | Ship | What a player flies. Named by its index in `GameState::ships`, everywhere. |
+| Flight | The values that say how ships fly: top speed and drag. Part of the state. |
+| Glide | What a ship does between letting go of thrust and stopping. |
+| Contact | Where a sphere overlaps a wall, and how far. |
 | Tick | One fixed simulation step, 1/60 s. |
 | Input | One player's controls for one tick. |
 | Link | One end of a connection between a client and the server. |
 | Snapshot | The state the server sends to clients. |
 | Scene | Everything visible that can change, as it should appear at one tick. Written by `client`. |
+| Hud | What is drawn flat over the picture. Part of the Scene. |
+| Velocity marker | The mark in the Hud that shows where the ship is really going. The crosshair shows where its nose points. |
 | Blending | Mixing the last two Scenes to draw a frame that falls between ticks. Not the same as interpolation. |
 | Pose | A position and an orientation. |
 | Prediction | A client simulating its own ship ahead of the server. |

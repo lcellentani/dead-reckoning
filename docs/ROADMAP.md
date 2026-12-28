@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current milestone: M0**
+**Current milestone: M1**
 
 Each milestone ends with something Ludo can run. The checks for M2 and M3 are drafts for him to rewrite when he gets there. Networking comes second because it shapes everything after it.
 
@@ -26,53 +26,53 @@ The numbers are the starting defaults, with drag at 2.9 per second and the mouse
 
 **Movement**, each measured by a headless test, within 5%
 
-- [ ] Forward top speed is 25 m/s. Strafe and slide reach 80% of it, reverse 65%.
-- [ ] From rest at full forward thrust, the ship reaches half its top speed in 0.24 s and 90% in 0.8 s.
-- [ ] Released at full forward speed, it stops in 1.35 s after gliding 8.2 m, then comes to a complete rest.
-- [ ] Axes add up: forward, strafe and slide together reach 1.5 times the forward top speed.
-- [ ] Turning the nose during a glide does not change the direction of the glide.
-- [ ] After a turn or roll key is released, the ship stops turning within 0.15 s and never swings back.
-- [ ] Auto-level can be switched on and off, and starts off. When on, with no roll input, a ship rolled by 90° is level with the world's +Y within 2 s without overshooting. It does nothing while the nose points straight up or down.
+- [x] Forward top speed is 25 m/s. Strafe and slide reach 80% of it, reverse 65%.
+- [x] From rest at full forward thrust, the ship reaches half its top speed in 0.24 s and 90% in 0.8 s.
+- [x] Released at full forward speed, it stops in 1.35 s after gliding 8.2 m, then comes to a complete rest.
+- [x] Axes add up: forward, strafe and slide together reach 1.5 times the forward top speed.
+- [x] Turning the nose during a glide does not change the direction of the glide.
+- [x] After a turn or roll key is released, the ship stops turning within 0.15 s and never swings back.
+- [x] Auto-level can be switched on and off, and starts off. When on, with no roll input, a ship rolled by 90° is level with the world's +Y within 2 s without overshooting. It does nothing while the nose points straight up or down.
 
 **Controls**
 
-- [ ] The same mouse distance turns the ship by the same angle, within 1%, at 60 and 240 frames per second, and whether it takes 0.2 s or 1 s to turn 90°.
-- [ ] The ship stops turning within two ticks of the last mouse motion.
-- [ ] Mouse sensitivity can be set separately for pitch and yaw, and mouse pitch can be inverted.
-- [ ] Forward, strafe, slide, roll and one more key held together all reach `sim`.
+- [x] The same mouse distance turns the ship by the same angle, within 1%, at 60 and 240 frames per second, and whether it takes 0.2 s or 1 s to turn 90°.
+- [x] The ship stops turning within two ticks of the last mouse motion.
+- [x] Mouse sensitivity can be set separately for pitch and yaw, and mouse pitch can be inverted.
+- [x] Forward, strafe, slide, roll and one more key held together all reach `sim`.
 - [ ] The game captures the mouse and hides the cursor when its window gains focus, and gives both back when it loses focus.
-- [ ] When the window loses focus with keys held, the ship glides to a stop as if they had been released.
+- [x] When the window loses focus with keys held, the ship glides to a stop as if they had been released.
 
 **Level**
 
-- [ ] One test level forms a loop: small room (16 m), straight tunnel (8 m wide), medium arena (32 m) with columns, curved tunnel (12 m wide), large arena (56 m) with one big object, vertical shaft (10 m wide), tall room (24 m), tunnel with a sharp 90° corner (10 m wide), and back to the small room.
-- [ ] These sizes are set in one place, and changing one still gives a closed level.
-- [ ] A test flies the whole loop with scripted input.
-- [ ] A screenshot from inside each cell shows no hole (the clear colour is magenta).
+- [x] One test level forms a loop: small room (16 m), straight tunnel (8 m wide), medium arena (32 m) with columns, curved tunnel (12 m wide), large arena (56 m) with one big object, vertical shaft (10 m wide), tall room (24 m), tunnel with a sharp 90° corner (10 m wide), and back to the small room.
+- [x] These sizes are set in one place, and changing one still gives a closed level.
+- [x] A test flies the whole loop with scripted input.
+- [x] A screenshot from inside each cell shows no hole (the clear colour is magenta).
 
 **Collision**
 
-- [ ] On hitting a wall, the ship keeps its speed along the wall and gets back 20% of its speed into the wall, so a head-on hit bounces a little and a glancing one slides.
-- [ ] Holding thrust straight into a wall, the ship comes to rest against it: after 1 s it moves less than 1 mm per tick.
-- [ ] Holding thrust into a wall while strafing along it, the ship reaches at least 95% of full strafe speed.
-- [ ] Sliding along a flat wall made of several faces, or flying through a portal, gives the same path as with one face or no portal, within 1 mm.
-- [ ] A ship whose centre is inside a doorway but whose hull clips the edge is pushed into the opening and gets through. A column's edge pushes it aside in the same way.
-- [ ] A collision never turns the ship.
-- [ ] 10,000 random flights at up to twice the highest speed never leave the level.
-- [ ] Pushed for 5 s into a corner where two walls meet at 30°, the ship stays inside, never exceeds its top speed, and comes to rest.
+- [x] On hitting a wall, the ship keeps its speed along the wall and gets back 20% of its speed into the wall, so a head-on hit bounces a little and a glancing one slides.
+- [x] Holding thrust straight into a wall, the ship comes to rest against it: after 1 s it moves less than 1 mm per tick.
+- [x] Holding thrust into a wall while strafing along it, the ship reaches at least 95% of full strafe speed.
+- [x] Sliding along a flat wall made of several faces, or flying through a portal, gives the same path as with one face or no portal, within 1 mm.
+- [x] A ship whose centre is inside a doorway but whose hull clips the edge is pushed into the opening and gets through. A column's edge pushes it aside in the same way.
+- [x] A collision never turns the ship.
+- [x] 10,000 random flights at up to twice the highest speed never leave the level.
+- [x] Pushed for 5 s into a corner where two walls meet at 30°, the ship stays inside, never exceeds its top speed, and comes to rest.
 
 **Smooth motion**
 
-- [ ] At constant speed, the distance the camera moves each frame matches the time that passed, within 1 mm, at 25, 60, 144 and uneven frames per second. The same holds for a constant turn, within 0.01°.
+- [x] At constant speed, the distance the camera moves each frame matches the time that passed, within 1 mm, at 25, 60, 144 and uneven frames per second. The same holds for a constant turn, within 0.01°.
 
 **Crosshair**
 
-- [ ] A crosshair marks where the nose points. A second marker, switched on and off with a key, shows the direction of travel and disappears when the ship is stopped or moving backwards.
+- [x] A crosshair marks where the nose points. A second marker, switched on and off with a key, shows the direction of travel and disappears when the ship is stopped or moving backwards.
 
 **Tuning**
 
-- [ ] Top speed, drag and mouse sensitivity can be changed while flying, and a key restores the defaults.
-- [ ] Their current values are visible on screen, with the ship's speed and the last measured glide.
+- [x] Top speed, drag and mouse sensitivity can be changed while flying, and a key restores the defaults.
+- [x] Their current values are visible on screen, with the ship's speed and the last measured glide.
 - [ ] The values Ludo settles on are the defaults when M1 closes.
 
 **Ludo judges**, with the velocity marker off, so that he goes by feel and not by the instrument

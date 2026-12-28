@@ -12,7 +12,7 @@ Where will the agent fail or need me? Two or three guesses. Mark them right or w
 | M0 | Validating if moving the camera doesn't present artifacts such as jittering | As predicted, it was hard to ensure a jitter-free behavior without long sessions of interactive testing. In addition, we expanded the harness to include some new tests |
 | M0 | Properly enforcing architecture rule and ensure everything respects boundaries | No, the implementation didn't show anything of this |
 | M0 | Design and implement the module that sits between sim and render because I may not be able to properly communicate and explain my idea | No, the implementation didn't show anything of this |
-| M1 | We didn't have hostacles or more complex cells so the movement won't give enough sense of control and safety without heavy tweaking | |
+| M1 | We didn't have obstacles or more complex cells so the movement won't give enough sense of control and safety without heavy tweaking | |
 | M1 | Flying for long time, I will lose my orientation in the test level and auto-level alone won't fix it | |
 | M1 | The test level that combines arenas with tunnels will make the glide feels sluggish and muddy due to the variation of scenarios | |
 | M1 | Maintain the good sense of control over the ship requires engaging with too many controls/keys | |
@@ -52,6 +52,54 @@ Add a check, as a build failure or a runtime validation, that detects when someo
 ## Milestone briefs (Claude writes, newest first)
 
 Added by the `milestone-brief` skill.
+
+### M1: Flight (2026-12-28), waiting for Ludo's judgement
+
+**Run it**
+
+- Play: `build\windows\dead_reckoning.exe`. The tuning keys are listed on the screen.
+- Look for holes in the level: `build\windows\dead_reckoning.exe --check-holes`
+- Build and test: the same commands as in M0.
+
+**What exists now**
+
+- A ship with thrust, drag and a glide, at the values Ludo chose. It slides along walls and bounces off them a little.
+- A loop of four rooms and four tunnels, about 300 m long. A test pilot flies it in 19 s.
+- Mouse turning that is exact at any frame rate, and keys that turn softly.
+- A crosshair, a velocity marker, and flight values that can be changed while flying.
+
+**Read these, in this order**
+
+1. `src/sim/step.cpp:10`: a tick for one ship is turn, thrust, move.
+2. `src/sim/flight.cpp:47`: the whole feel of the ship is one line, where the velocity is pulled towards a target.
+3. `src/sim/wall_hit.cpp:24`: short steps, then push out. Notice that nothing here knows about doorways or columns.
+4. `src/world/level_builder.cpp:150`: how a room is cut around its obstacles.
+5. `src/client/controls.cpp:25`: from keys and mouse to an `Input`. The mouse and the keys are treated differently on purpose.
+
+**Decisions**
+
+- 16: flight is thrust against drag, with one drag value.
+- 17: the flight values are in `GameState`, and tuning writes them straight into the server.
+- 18: hitting a wall means short steps and pushing out, not a sweep.
+- 19: rooms are cut into cells around their obstacles, in code.
+- 20: the mouse asks for an exact angle, and only keys turn softly.
+- 21: the HUD is data in the `Scene`, and `render` draws it with Dear ImGui.
+- 22: the ship carries the light.
+
+**Weak spots**
+
+- No person has flown this build yet. The tests cover the numbers, not the feel.
+- Capturing the mouse was tested with SDL's dummy window only. The cursor hiding in a real window has not been seen.
+- The sharp corner turns up, not sideways. That is what closes the loop. It may be more disorienting than a flat one.
+- The straight tunnel follows from the curve's radius, so the two lengths cannot be chosen apart.
+- Everything is drawn every frame, seen or not. That is fine for 74 cells, and portals are ready for skipping.
+- The flight values are forgotten when the game closes. New defaults have to be written into the code.
+- `set_flight` goes around the network, so tuning will not work against a separate server in M2.
+- Other ships are still drawn as a 1 m box, but collide as a 2 m sphere. Nobody sees one before M2.
+
+**Try it by hand**
+
+Put a column in the tall room, with its width in `TestLevelSizes` like the others. Think about where the shaft comes in: if the column cuts that opening, the game refuses to start and says why. When it works, you can fly around it, and all tests pass, including the hole check and the lap.
 
 ### M0: Walking skeleton (2026-12-27)
 

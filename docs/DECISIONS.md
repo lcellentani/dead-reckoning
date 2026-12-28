@@ -65,7 +65,7 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Why:** single-player runs a server and a client in one process, but neither module may include the other. Something above both has to start them.
 - **Gave up:** nothing much; one more module on the map. If logic starts to collect in `app`, it belongs elsewhere.
 
-## 11. The M0 camera is a placeholder ship in `sim`
+## 11. The M0 camera is a placeholder ship in `sim` (The ship is real since 16)
 
 - **Choice:** the camera follows a ship that `sim::step` moves. Input goes over the link and the view comes back in snapshots.
 - **Why:** a camera moved by the client alone would leave the sim and the messages carrying nothing real.
@@ -99,3 +99,50 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Why:** the network tests run a server and clients in one process, and the sanitizers that matter run on Linux. Prediction will live in `client`, so `client` has to be there too.
 - **Consequence:** a file that needs a window goes in the `if(WIN32)` part of its module's `CMakeLists.txt`. Including SDL anywhere else breaks the Linux build.
 - **Gave up:** `client` is not quite the same library on both systems.
+
+## 16. Flight is thrust against drag, with one drag value
+
+- **Choice:** velocity is pulled towards the speed the player asks for, along an exponential. Top speed 25 m/s and drag 2.9 per second. Ludo chose both by flying.
+- **Why:** one formula gives the fast launch, the glide and the stop. Velocity is in world space, so a glide keeps its direction while the nose turns: that is what feels heavy.
+- **Axes add up:** flying diagonally on three axes is 1.5 times as fast, as in Descent. It is a skill, not a bug.
+- **Gave up:** a launch and a glide that can be tuned apart. That would need a different drag with and without thrust.
+- **Change if:** a ship should launch hard and still glide far.
+
+## 17. The flight values are in `GameState`, and tuning writes them straight into the server
+
+- **Choice:** `Flight` is part of the state and travels in every snapshot. `LocalGame::set_flight` changes it.
+- **Why:** both sides must fly with the same numbers, or prediction goes wrong in M2. It costs 8 bytes per snapshot.
+- **The shortcut:** `set_flight` skips the link, and works only with the server in the same process. A message would let any client change the rules.
+- **Change if:** ships get different values (customization). Then each `Ship` has its own `Flight`.
+
+## 18. Hitting a wall: move in short steps, then push out
+
+- **Choice:** the ship moves at most half its radius at a time. After each step it is pushed out of the wall it overlaps most, until it is free.
+- **Why:** it is short, and doorways, columns and flat walls made of many faces need no special cases. A step shorter than the radius cannot pass through a wall at any speed.
+- **Gave up:** exact times of impact, as in a sweep test ("collide and slide"). A fast ship can be up to half a step late in noticing a wall, which nobody sees.
+- **Change if:** projectiles need it. They are small and fast, so M3 will want a sweep for them.
+
+## 19. Rooms are cut into cells around their obstacles, in code
+
+- **Choice:** `add_room` takes obstacles and openings and makes the cells. The test level is C++ with one struct of sizes.
+- **Why:** a cell must be convex, so a column cannot stand in one. Cutting by hand would be slow and full of mistakes. Changing a size moves the rest of the level.
+- **Gave up:** slanted rooms and obstacles, and the text file from decision 5, until a second level needs it.
+- **Change if:** M4's level needs shapes other than boxes.
+
+## 20. The mouse asks for an exact angle, and only keys turn softly
+
+- **Choice:** `Input::turn` is in rad/s. The client softens turning by keys over about 0.1 s. `sim` only caps the speed, far above what a hand does.
+- **Why:** with a low cap, a fast flick turned the ship less far than a slow one. Any smoothing of the mouse makes aiming worse.
+- **Gave up:** a ship whose weight can be felt in its turning. Ludo tried a cap and felt nothing until it spoiled his flicks.
+
+## 21. The HUD is data in the `Scene`, and `render` draws it with Dear ImGui
+
+- **Choice:** `client` writes a `Hud`: text, crosshair, velocity. Only `HudPainter` knows ImGui.
+- **Why:** it keeps `Scene` the only way to show anything that changes, and `write_hud` is tested without a GPU.
+- **Gave up:** sliders and buttons. M2's debug panel needs them, and will have to let ImGui see the mouse.
+
+## 22. The ship carries the light
+
+- **Choice:** one light, at the camera.
+- **Why:** one fixed lamp cannot light a level this size, and nobody has designed lighting yet.
+- **Change if:** M3's projectiles light the tunnel (decision 7), or M4 designs a level.

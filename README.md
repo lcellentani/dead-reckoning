@@ -14,11 +14,12 @@ You need Git, CMake 3.28 or newer, Ninja and LLVM/clang. On Windows, also the Vi
 | The Linux build with sanitizers | `cmake --workflow --preset linux-asan`, then `linux-tsan` |
 | Play | `build\windows\dead_reckoning.exe` |
 | Step through the game or a module's tests in Zed | `debugger: start` from the command palette, then pick an entry. They are in `.zed/debug.json` |
+| Look for holes in the level (also one of the tests) | `build\windows\dead_reckoning.exe --check-holes` |
 | Fly a fixed script and save a picture | `build\windows\dead_reckoning.exe --screenshot shot.png` |
 
 The first build downloads the libraries and takes longer.
 
-**Controls:** W A S D to move, Space and Left Ctrl for up and down, mouse or arrow keys to turn, Q and E to roll, Esc to quit.
+**Controls:** W A S D to move, Space and Left Ctrl for up and down, mouse or arrow keys to turn, Q and E to roll, Esc to quit. The keys that tune the flight are listed on the screen.
 
 ## Before each milestone
 
