@@ -34,8 +34,9 @@ struct Hud {
     bool crosshair = false;
     // Where the camera's ship is going, in world space.
     glm::vec3 velocity{0.0f};
-    // How visible the marker for that velocity is: 0 is not at all, 1 is fully.
-    float velocity_marker = 0.0f;
+    // How strongly the marker for that velocity is drawn: 0 is not at all, 1 is fully. write_hud() in `client` decides
+    // it.
+    float velocity_marker_opacity = 0.0f;
     // In the top left corner.
     std::string text;
 };

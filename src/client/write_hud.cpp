@@ -54,13 +54,13 @@ scene::Hud write_hud(const sim::Ship& ship, const sim::Flight& flight, const Fli
                   on_off(settings.cell_view));
 
     // Fades out while the ship comes to rest, and is gone once it counts as stopped.
-    constexpr float kFullyVisibleShare = 0.1f;
+    constexpr float kFullOpacityShare = 0.1f;
     const float share_of_top_speed = glm::length(ship.velocity) / flight.top_speed;
-    const float visible =
-        glm::clamp((share_of_top_speed - kStoppedShare) / (kFullyVisibleShare - kStoppedShare), 0.0f, 1.0f);
+    const float opacity =
+        glm::clamp((share_of_top_speed - kStoppedShare) / (kFullOpacityShare - kStoppedShare), 0.0f, 1.0f);
     return {.crosshair = true,
             .velocity = ship.velocity,
-            .velocity_marker = settings.velocity_marker ? visible : 0.0f,
+            .velocity_marker_opacity = settings.velocity_marker ? opacity : 0.0f,
             .text = settings.cell_view ? text + describe_cell(level, ship.position) : text};
 }
 

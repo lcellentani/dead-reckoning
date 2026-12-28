@@ -44,7 +44,7 @@ TEST_CASE("the meter measures the glide that the roadmap asks for") {
 TEST_CASE("the velocity marker shows in every direction, fades out as the ship stops, and can be switched off") {
     const auto visible = [](glm::vec3 velocity, bool on) {
         const sim::Ship ship{.active = true, .velocity = velocity};
-        return client::write_hud(ship, {}, {}, {.velocity_marker = on}, {}).velocity_marker;
+        return client::write_hud(ship, {}, {}, {.velocity_marker = on}, {}).velocity_marker_opacity;
     };
     CHECK(visible({0.0f, 0.0f, -5.0f}, true) == 1.0f);
     CHECK(visible({5.0f, 0.0f, 0.0f}, true) == 1.0f);

@@ -79,8 +79,9 @@ void HudPainter::draw(SDL_GPUCommandBuffer* commands, SDL_GPUTexture* color, glm
     if (hud.crosshair) {
         draw_crosshair(list, 0.5f * size);
     }
-    if (hud.velocity_marker > 0.0f && hud.velocity != glm::vec3{0.0f}) {
-        draw_velocity_marker(list, place_velocity_marker(hud.velocity, clip_from_world, size), hud.velocity_marker);
+    if (hud.velocity_marker_opacity > 0.0f && hud.velocity != glm::vec3{0.0f}) {
+        draw_velocity_marker(list, place_velocity_marker(hud.velocity, clip_from_world, size),
+                             hud.velocity_marker_opacity);
     }
     constexpr float kMargin = 12.0f;
     list.AddText({kMargin + 1.0f, kMargin + 1.0f}, kShadow, hud.text.c_str());
