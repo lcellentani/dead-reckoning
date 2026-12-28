@@ -32,9 +32,10 @@ struct SceneShip {
 struct Hud {
     // In the middle of the screen, which is where the nose points.
     bool crosshair = false;
-    // World space. A marker shows where on the screen it leads to. Zero for no marker. It is also left out while that
-    // point is behind the camera.
+    // Where the camera's ship is going, in world space.
     glm::vec3 velocity{0.0f};
+    // How visible the marker for that velocity is: 0 is not at all, 1 is fully.
+    float velocity_marker = 0.0f;
     // In the top left corner.
     std::string text;
 };

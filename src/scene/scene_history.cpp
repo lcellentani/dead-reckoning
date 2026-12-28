@@ -28,6 +28,7 @@ Scene blend(const SceneHistory& history, float fraction) {
     const Scene& previous = *history.previous;
     result.camera = blend(previous.camera, result.camera, fraction);
     result.hud.velocity = glm::mix(previous.hud.velocity, result.hud.velocity, fraction);
+    result.hud.velocity_marker = glm::mix(previous.hud.velocity_marker, result.hud.velocity_marker, fraction);
     for (SceneShip& ship : result.ships) {
         const auto before = std::ranges::find(previous.ships, ship.id, &SceneShip::id);
         if (before != previous.ships.end()) {

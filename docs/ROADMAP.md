@@ -67,7 +67,7 @@ The numbers are the starting defaults, with drag at 2.9 per second and the mouse
 
 **Crosshair**
 
-- [x] A crosshair marks where the nose points. A second marker, switched on and off with a key, shows the direction of travel and disappears when the ship is stopped or moving backwards.
+- [x] A crosshair marks where the nose points. A second marker, switched on and off with a key, shows the direction of travel: a circle around the point the ship is flying to, or an arrow at the edge of the screen when that point is out of view. While the ship moves there is always one of the two, and it fades out as the ship stops.
 
 **Tuning**
 

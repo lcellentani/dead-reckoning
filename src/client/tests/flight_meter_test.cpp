@@ -38,11 +38,15 @@ TEST_CASE("the meter measures the glide that the roadmap asks for") {
     CHECK(meter.glide_metres == before);
 }
 
-TEST_CASE("the velocity marker shows only when it is on and the ship moves") {
-    const sim::Ship moving{.active = true, .velocity = {0.0f, 0.0f, -5.0f}};
-    const sim::Ship stopped{.active = true, .velocity = {0.0f, 0.0f, -0.4f}};
-    const client::PlayerSettings on{.velocity_marker = true};
-    CHECK(client::write_hud(moving, {}, {}, on).velocity == moving.velocity);
-    CHECK(client::write_hud(moving, {}, {}, {}).velocity == glm::vec3{0.0f});
-    CHECK(client::write_hud(stopped, {}, {}, on).velocity == glm::vec3{0.0f});
+TEST_CASE("the velocity marker shows in every direction, fades out as the ship stops, and can be switched off") {
+    const auto visible = [](glm::vec3 velocity, bool on) {
+        const sim::Ship ship{.active = true, .velocity = velocity};
+        return client::write_hud(ship, {}, {}, {.velocity_marker = on}).velocity_marker;
+    };
+    CHECK(visible({0.0f, 0.0f, -5.0f}, true) == 1.0f);
+    CHECK(visible({5.0f, 0.0f, 0.0f}, true) == 1.0f);
+    CHECK(visible({0.0f, 0.0f, 5.0f}, true) == 1.0f);
+    CHECK(visible({0.0f, 0.0f, -5.0f}, false) == 0.0f);
+    CHECK(visible({0.0f, 0.0f, -1.5f}, true) == doctest::Approx(0.5f));
+    CHECK(visible({0.0f, 0.0f, -0.4f}, true) == 0.0f);
 }

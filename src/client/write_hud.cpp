@@ -1,6 +1,7 @@
 #include "client/write_hud.h"
 
 #include <cstdio>
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 
@@ -27,8 +28,15 @@ scene::Hud write_hud(const sim::Ship& ship, const sim::Flight& flight, const Fli
                   glm::degrees(settings.mouse_yaw), glm::degrees(settings.mouse_pitch),
                   on_off(settings.invert_mouse_pitch), on_off(settings.auto_level), on_off(settings.velocity_marker));
 
-    const bool show_marker = settings.velocity_marker && !is_stopped(ship, flight);
-    return {.crosshair = true, .velocity = show_marker ? ship.velocity : glm::vec3{0.0f}, .text = text};
+    // Fades out while the ship comes to rest, and is gone once it counts as stopped.
+    constexpr float kFullyVisibleShare = 0.1f;
+    const float share_of_top_speed = glm::length(ship.velocity) / flight.top_speed;
+    const float visible =
+        glm::clamp((share_of_top_speed - kStoppedShare) / (kFullyVisibleShare - kStoppedShare), 0.0f, 1.0f);
+    return {.crosshair = true,
+            .velocity = ship.velocity,
+            .velocity_marker = settings.velocity_marker ? visible : 0.0f,
+            .text = text};
 }
 
 }  // namespace dr::client

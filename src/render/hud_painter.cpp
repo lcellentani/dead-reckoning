@@ -3,7 +3,7 @@
 #include <imgui.h>
 #include <imgui_impl_sdlgpu3.h>
 
-#include "direction_on_screen.h"
+#include "velocity_marker.h"
 
 namespace dr::render {
 
@@ -33,10 +33,22 @@ void draw_crosshair(ImDrawList& list, glm::vec2 center) {
     }
 }
 
-void draw_velocity_marker(ImDrawList& list, glm::vec2 center) {
-    constexpr float kRadius = 9.0f;
-    list.AddCircle(to_imgui(center), kRadius, kShadow, 0, 4.0f);
-    list.AddCircle(to_imgui(center), kRadius, kGreen, 0, 2.0f);
+// A circle around the point the ship is flying to, or an arrow at the edge if that point is off the screen.
+void draw_velocity_marker(ImDrawList& list, const MarkerPlace& marker, float opacity) {
+    const ImU32 color = ImGui::GetColorU32(kGreen, opacity);
+    const ImU32 shadow = ImGui::GetColorU32(kShadow, opacity);
+    if (marker.outwards == glm::vec2{0.0f}) {
+        constexpr float kRadius = 9.0f;
+        list.AddCircle(to_imgui(marker.point), kRadius, shadow, 0, 4.0f);
+        list.AddCircle(to_imgui(marker.point), kRadius, color, 0, 2.0f);
+        return;
+    }
+    const glm::vec2 sideways{-marker.outwards.y, marker.outwards.x};
+    const ImVec2 tip = to_imgui(marker.point + 14.0f * marker.outwards);
+    const ImVec2 left = to_imgui(marker.point - 8.0f * marker.outwards + 11.0f * sideways);
+    const ImVec2 right = to_imgui(marker.point - 8.0f * marker.outwards - 11.0f * sideways);
+    list.AddTriangle(tip, left, right, shadow, 5.0f);
+    list.AddTriangleFilled(tip, left, right, color);
 }
 
 }  // namespace
@@ -67,10 +79,8 @@ void HudPainter::draw(SDL_GPUCommandBuffer* commands, SDL_GPUTexture* color, glm
     if (hud.crosshair) {
         draw_crosshair(list, 0.5f * size);
     }
-    if (hud.velocity != glm::vec3{0.0f}) {
-        if (const auto point = direction_on_screen(hud.velocity, clip_from_world, size)) {
-            draw_velocity_marker(list, *point);
-        }
+    if (hud.velocity_marker > 0.0f && hud.velocity != glm::vec3{0.0f}) {
+        draw_velocity_marker(list, place_velocity_marker(hud.velocity, clip_from_world, size), hud.velocity_marker);
     }
     constexpr float kMargin = 12.0f;
     list.AddText({kMargin + 1.0f, kMargin + 1.0f}, kShadow, hud.text.c_str());
