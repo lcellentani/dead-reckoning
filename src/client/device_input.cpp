@@ -2,51 +2,105 @@
 
 #include <SDL3/SDL.h>
 
-#include "client/mouse_motion.h"
-#include "sim/tick.h"
+#include <algorithm>
+
+#include "client/window.h"
 
 namespace dr::client {
 
 namespace {
 
-// Radians per count of mouse motion: 0.047 degrees.
-constexpr float kMouseSensitivity = 0.00082f;
-constexpr float kKeyTurnSpeed = 2.5f;  // rad/s
+struct FlyingKey {
+    SDL_Scancode key;
+    bool HeldKeys::* action;
+};
 
-// -1, 0 or 1.
-float key_axis(SDL_Scancode negative, SDL_Scancode positive) {
-    const bool* keys = SDL_GetKeyboardState(nullptr);
-    return (keys[positive] ? 1.0f : 0.0f) - (keys[negative] ? 1.0f : 0.0f);
+struct TuningKey {
+    SDL_Scancode key;
+    Adjustment adjustment;
+};
+
+// Scancodes name a place on the keyboard, not a letter, so WASD is in the same place on every layout.
+constexpr FlyingKey kFlyingKeys[] = {
+    {SDL_SCANCODE_W, &HeldKeys::forward},      {SDL_SCANCODE_S, &HeldKeys::backward},
+    {SDL_SCANCODE_A, &HeldKeys::left},         {SDL_SCANCODE_D, &HeldKeys::right},
+    {SDL_SCANCODE_SPACE, &HeldKeys::up},       {SDL_SCANCODE_LCTRL, &HeldKeys::down},
+    {SDL_SCANCODE_UP, &HeldKeys::nose_up},     {SDL_SCANCODE_DOWN, &HeldKeys::nose_down},
+    {SDL_SCANCODE_LEFT, &HeldKeys::nose_left}, {SDL_SCANCODE_RIGHT, &HeldKeys::nose_right},
+    {SDL_SCANCODE_Q, &HeldKeys::roll_left},    {SDL_SCANCODE_E, &HeldKeys::roll_right},
+};
+
+// The same keys are listed on the screen, in write_hud.cpp.
+constexpr TuningKey kTuningKeys[] = {
+    {SDL_SCANCODE_1, Adjustment::TopSpeedDown},
+    {SDL_SCANCODE_2, Adjustment::TopSpeedUp},
+    {SDL_SCANCODE_3, Adjustment::DragDown},
+    {SDL_SCANCODE_4, Adjustment::DragUp},
+    {SDL_SCANCODE_5, Adjustment::MouseYawDown},
+    {SDL_SCANCODE_6, Adjustment::MouseYawUp},
+    {SDL_SCANCODE_7, Adjustment::MousePitchDown},
+    {SDL_SCANCODE_8, Adjustment::MousePitchUp},
+    {SDL_SCANCODE_I, Adjustment::ToggleInvertMousePitch},
+    {SDL_SCANCODE_L, Adjustment::ToggleAutoLevel},
+    {SDL_SCANCODE_V, Adjustment::ToggleVelocityMarker},
+    {SDL_SCANCODE_0, Adjustment::RestoreDefaults},
+};
+
+void set_key(DeviceInput& devices, SDL_Scancode key, bool down) {
+    const auto* flying = std::ranges::find(kFlyingKeys, key, &FlyingKey::key);
+    if (flying != std::end(kFlyingKeys)) {
+        devices.keys.*(flying->action) = down;
+    }
+}
+
+void press_key(DeviceInput& devices, SDL_Scancode key) {
+    set_key(devices, key, true);
+    const auto* tuning = std::ranges::find(kTuningKeys, key, &TuningKey::key);
+    if (tuning != std::end(kTuningKeys)) {
+        devices.adjustments.push_back(tuning->adjustment);
+    }
+    if (key == SDL_SCANCODE_ESCAPE) {
+        devices.quit_requested = true;
+    }
 }
 
 }  // namespace
 
-void collect_events(DeviceInput& devices) {
+void collect_events(DeviceInput& devices, Window& window) {
+    devices.adjustments.clear();
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-        if (event.type == SDL_EVENT_QUIT) {
-            devices.quit_requested = true;
-        } else if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_ESCAPE) {
-            devices.quit_requested = true;
-        } else if (event.type == SDL_EVENT_MOUSE_MOTION) {
-            devices.mouse_motion += glm::vec2{event.motion.xrel, event.motion.yrel};
+        switch (event.type) {
+            case SDL_EVENT_QUIT:
+                devices.quit_requested = true;
+                break;
+            case SDL_EVENT_KEY_DOWN:
+                // Holding a key down repeats this event.
+                if (!event.key.repeat) {
+                    press_key(devices, event.key.scancode);
+                }
+                break;
+            case SDL_EVENT_KEY_UP:
+                set_key(devices, event.key.scancode, false);
+                break;
+            case SDL_EVENT_MOUSE_MOTION:
+                // Without the capture this is the ordinary cursor passing over the window.
+                if (window.mouse_captured()) {
+                    devices.mouse.this_frame += glm::vec2{event.motion.xrel, event.motion.yrel};
+                }
+                break;
+            case SDL_EVENT_WINDOW_FOCUS_GAINED:
+                window.capture_mouse(true);
+                break;
+            case SDL_EVENT_WINDOW_FOCUS_LOST:
+                window.capture_mouse(false);
+                devices.keys = {};
+                devices.mouse = {};
+                break;
+            default:
+                break;
         }
     }
-}
-
-sim::Input take_input(DeviceInput& devices, int ticks_due, float fraction) {
-    // Screen Y points down and turning is positive to the left, so both signs flip.
-    const glm::vec2 mouse_turn = -take_mouse_motion(devices.mouse_motion, ticks_due, fraction) * kMouseSensitivity /
-                                 static_cast<float>(sim::kTickSeconds);
-
-    sim::Input input;
-    input.move.x = key_axis(SDL_SCANCODE_A, SDL_SCANCODE_D);
-    input.move.y = key_axis(SDL_SCANCODE_LCTRL, SDL_SCANCODE_SPACE);
-    input.move.z = key_axis(SDL_SCANCODE_W, SDL_SCANCODE_S);
-    input.turn.x = kKeyTurnSpeed * key_axis(SDL_SCANCODE_DOWN, SDL_SCANCODE_UP) + mouse_turn.y;
-    input.turn.y = kKeyTurnSpeed * key_axis(SDL_SCANCODE_RIGHT, SDL_SCANCODE_LEFT) + mouse_turn.x;
-    input.turn.z = kKeyTurnSpeed * key_axis(SDL_SCANCODE_E, SDL_SCANCODE_Q);
-    return input;
 }
 
 }  // namespace dr::client

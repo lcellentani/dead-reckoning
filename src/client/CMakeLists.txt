@@ -1,7 +1,11 @@
-target_sources(dr_client PRIVATE mouse_motion.cpp scripted_input.cpp session.cpp tick_clock.cpp write_scene.cpp)
-dr_module_tests(client tests/mouse_motion_test.cpp tests/session_test.cpp tests/tick_clock_test.cpp)
+target_sources(dr_client PRIVATE controls.cpp flight_meter.cpp mouse_motion.cpp player_settings.cpp scripted_input.cpp
+    session.cpp tick_clock.cpp write_hud.cpp write_scene.cpp)
+set(tests tests/controls_test.cpp tests/flight_meter_test.cpp tests/mouse_motion_test.cpp tests/player_settings_test.cpp
+    tests/session_test.cpp tests/tick_clock_test.cpp)
 
 if(WIN32)
     target_sources(dr_client PRIVATE device_input.cpp window.cpp)
     target_link_libraries(dr_client PRIVATE SDL3::SDL3)
+    list(APPEND tests tests/device_input_test.cpp)
 endif()
+dr_module_tests(client ${tests})

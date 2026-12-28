@@ -4,14 +4,26 @@
 
 namespace dr::client {
 
-// Takes the part of the collected mouse motion that belongs to the next tick, and leaves the rest for later ticks.
+// Mouse motion on its way to the ticks. In counts, the unit the mouse itself reports.
+struct MouseMotion {
+    // Added up as events arrive.
+    glm::vec2 this_frame{0.0f};
+    // Moved after the last tick, in an earlier frame. All of it belongs to the next tick.
+    glm::vec2 waiting{0.0f};
+};
+
+struct MotionPerTick {
+    glm::vec2 first{0.0f};
+    glm::vec2 others{0.0f};
+};
+
+// Divides this frame's motion over the ticks that are due. Call it once per frame, also when no tick is due.
 //
 // Motion is collected once per frame, and frames and ticks do not line up: at 165 frames per second a tick covers 2.75
 // of them. Giving each tick whatever has been collected so far would hand it two frames' worth or three, so a hand
-// moving evenly would turn the ship in jerks. Instead, each tick gets the share that matches its length.
+// moving evenly would turn the ship in jerks. Instead, a tick gets the motion of exactly the time it covers.
 //
-// `ticks_due` is how many ticks are still to run in this frame, including this one. `fraction` is
-// TickClock::fraction(). Together they say how much time, in ticks, the collected motion covers.
-glm::vec2 take_mouse_motion(glm::vec2& collected, int ticks_due, float fraction);
+// The fractions are TickClock::fraction() before and after it was advanced by this frame.
+MotionPerTick divide_mouse_motion(MouseMotion& motion, float fraction_before, int ticks_due, float fraction_after);
 
 }  // namespace dr::client

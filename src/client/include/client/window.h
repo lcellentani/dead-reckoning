@@ -13,8 +13,10 @@ public:
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;
 
-    // Hides the cursor and keeps it in the window, so that turning is not limited by the edge of the screen.
-    void capture_mouse();
+    // While captured, the cursor is hidden and the mouse only reports motion, so turning is not limited by the edge of
+    // the screen. The motion is the mouse's own: Windows' pointer acceleration does not touch it.
+    void capture_mouse(bool captured);
+    [[nodiscard]] bool mouse_captured() const;
 
     // For the renderer, which draws into it.
     [[nodiscard]] SDL_Window* handle() const { return window_; }

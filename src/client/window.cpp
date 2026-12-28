@@ -26,8 +26,12 @@ Window::~Window() {
     SDL_Quit();
 }
 
-void Window::capture_mouse() {
-    SDL_SetWindowRelativeMouseMode(window_, true);
+void Window::capture_mouse(bool captured) {
+    SDL_SetWindowRelativeMouseMode(window_, captured);
+}
+
+bool Window::mouse_captured() const {
+    return SDL_GetWindowRelativeMouseMode(window_);
 }
 
 }  // namespace dr::client

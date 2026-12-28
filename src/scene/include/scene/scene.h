@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/vec3.hpp>
+#include <string>
 #include <vector>
 
 // scene: the handover between the game and the picture.
@@ -27,11 +28,23 @@ struct SceneShip {
     Pose pose;
 };
 
+// What is drawn flat over the picture.
+struct Hud {
+    // In the middle of the screen, which is where the nose points.
+    bool crosshair = false;
+    // World space. A marker shows where on the screen it leads to. Zero for no marker. It is also left out while that
+    // point is behind the camera.
+    glm::vec3 velocity{0.0f};
+    // In the top left corner.
+    std::string text;
+};
+
 // Everything visible that can change, as it should appear at one tick.
 struct Scene {
     Pose camera;
     // The ships to draw. The one the camera sits in is not among them.
     std::vector<SceneShip> ships;
+    Hud hud{};
 };
 
 }  // namespace dr::scene

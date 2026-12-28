@@ -25,8 +25,10 @@ using namespace dr;
 void play(client::Window& window, render::Renderer& renderer, app::LocalGame& game) {
     using Clock = std::chrono::steady_clock;
 
-    window.capture_mouse();
     client::DeviceInput devices;
+    client::KeyTurn key_turn;
+    client::PlayerSettings settings;
+    sim::Flight flight;
     client::TickClock tick_clock;
     Clock::time_point last_frame = Clock::now();
 
@@ -36,12 +38,22 @@ void play(client::Window& window, render::Renderer& renderer, app::LocalGame& ga
         const double frame_seconds = std::chrono::duration<double>(now - last_frame).count();
         last_frame = now;
 
-        client::collect_events(devices);
+        client::collect_events(devices, window);
         if (devices.quit_requested) {
             return;
         }
-        for (int ticks_due = tick_clock.advance(frame_seconds); ticks_due > 0; --ticks_due) {
-            game.tick(client::take_input(devices, ticks_due, tick_clock.fraction()));
+        for (const client::Adjustment adjustment : devices.adjustments) {
+            client::adjust(adjustment, flight, settings);
+            game.set_flight(flight);
+        }
+
+        const float fraction_before = tick_clock.fraction();
+        const int ticks_due = tick_clock.advance(frame_seconds);
+        const client::MotionPerTick motion =
+            client::divide_mouse_motion(devices.mouse, fraction_before, ticks_due, tick_clock.fraction());
+        for (int i = 0; i < ticks_due; ++i) {
+            const glm::vec2 mouse_counts = i == 0 ? motion.first : motion.others;
+            game.tick(client::make_input(key_turn, devices.keys, mouse_counts, settings), settings);
         }
         // There is nothing to show until the first snapshot arrives.
         if (game.scenes().latest) {
