@@ -92,5 +92,23 @@
     "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "dr_app_tests"] },
     "program": "$ZED_WORKTREE_ROOT/build/windows-debug/dr_app_tests.exe",
     "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Netcode lab",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "expressions": "native",
+    "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "netcode_lab"] },
+    "program": "$ZED_WORKTREE_ROOT/build/windows-debug/netcode_lab.exe",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "Tests: netcode lab",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "expressions": "native",
+    "build": { "command": "cmake", "args": ["--build", "--preset", "windows-debug", "--target", "netcode_lab_tests"] },
+    "program": "$ZED_WORKTREE_ROOT/build/windows-debug/netcode_lab_tests.exe",
+    "cwd": "$ZED_WORKTREE_ROOT"
   }
 ]

@@ -40,6 +40,8 @@ Each module is its own CMake target and sees only the headers of the modules it 
 
 On Linux there is no `render` and no SDL. `client` and `app` build there without their window, so everything else in them is tested on both systems (decision 15).
 
+`lab/netcode/` is not a module. It is a small program for learning netcode, which may use the modules, but none of them may use it.
+
 ## Inside a module
 
 ```
@@ -94,6 +96,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | How do keys and the mouse become an input? | `src/client/controls.cpp` |
 | Who draws the text, crosshair and velocity marker? | `src/client/write_hud.cpp` decides what, `src/render/hud_painter.cpp` draws it |
 | Which numbers do I change to tune the feel? | `Flight` in `src/sim/include/sim/game_state.h`; the constants in `src/sim/include/sim/flight.h` and `wall_hit.h`; the mouse in `src/client/include/client/player_settings.h` |
+| How does the netcode lab work? | `Lab::tick` in `lab/netcode/lab.cpp` |
 
 ## Glossary
 

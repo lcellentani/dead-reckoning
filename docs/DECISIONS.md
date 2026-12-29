@@ -157,3 +157,11 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Why:** the call shows what changes. For `step` it is also needed: in M2 the client keeps old states and replays inputs on them, so a tick must not damage the state it starts from.
 - **The trap:** forgetting the assignment would do nothing. The functions are `[[nodiscard]]`, so that does not build. With two results, the compiler cannot tell that one was not stored.
 - **Change if:** the state grows so large that the copies show up in a profile.
+
+## 24. The netcode lab uses the game's link, but its own dots, messages and window
+
+- **Choice:** the lab reuses `FakeLink`, the byte stream and `TickClock`. Its state is two numbers, and it draws with Dear ImGui on SDL's 2D renderer.
+- **Why:** the network behaves as in the game's tests, so what Ludo learns there holds in M2. Everything else is small enough to read in one sitting.
+- **Dots have no glide:** a glide softens starts and stops, which is where lag shows.
+- **The remote player has no link:** the server moves it by a fixed pattern. The lab only shows how it looks from the client's side.
+- **Gave up:** sharing the client and server code with M2. It will be written again there, for ships.

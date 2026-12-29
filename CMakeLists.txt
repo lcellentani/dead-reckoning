@@ -37,3 +37,6 @@ else()
     dr_module(client USES scene net sim world)
     dr_module(app    USES client server scene net sim world)
 endif()
+
+# Not a module: nothing above may use it.
+add_subdirectory(lab/netcode)

@@ -15,6 +15,7 @@ You need Git, CMake 3.28 or newer, Ninja and LLVM/clang. On Windows, also the Vi
 | Play | `build\windows\dead_reckoning.exe` |
 | Step through the game or a module's tests in Zed | `debugger: start` from the command palette, then pick an entry. They are in `.zed/debug.json` |
 | Look for holes in the level (also one of the tests) | `build\windows\dead_reckoning.exe --check-holes` |
+| Play with the netcode lab | `build\windows\netcode_lab.exe` |
 | Fly a fixed script and save a picture | `build\windows\dead_reckoning.exe --screenshot shot.png` |
 
 The first build downloads the libraries and takes longer.
