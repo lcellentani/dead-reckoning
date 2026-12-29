@@ -61,6 +61,20 @@ TEST_CASE("without jitter, a packet sent every tick arrives every tick") {
     }
 }
 
+TEST_CASE("changed settings apply to packets sent from then on, not to those on their way") {
+    net::FakeLink link({.latency_seconds = 0.05});
+    link.client_end().send(numbered(1));
+    link.change_settings({.latency_seconds = 0.2});
+    link.client_end().send(numbered(2));
+
+    link.advance(0.06);
+    CHECK(receive_all(link.server_end()) == std::vector{1});
+    link.advance(0.13);
+    CHECK(receive_all(link.server_end()).empty());
+    link.advance(0.02);
+    CHECK(receive_all(link.server_end()) == std::vector{2});
+}
+
 TEST_CASE("jitter delays packets by different amounts, so some arrive out of order") {
     net::FakeLink link({.latency_seconds = 0.05, .jitter_seconds = 0.02});
     for (int i = 0; i < 50; ++i) {

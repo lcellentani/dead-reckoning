@@ -15,6 +15,7 @@ struct FakeLinkSettings {
     double jitter_seconds = 0.0;
     // The chance of losing a packet, 0..1.
     double loss = 0.0;
+    // Where the random numbers start. Only read when the link is made.
     std::uint32_t seed = 1;
 };
 
@@ -30,6 +31,9 @@ public:
     FakeLink& operator=(const FakeLink&) = delete;
 
     void advance(double seconds) { now_ += seconds; }
+
+    // For packets sent from now on. Those already on their way keep the delay they were given.
+    void change_settings(const FakeLinkSettings& settings) { settings_ = settings; }
 
     Link& client_end() { return client_end_; }
 
