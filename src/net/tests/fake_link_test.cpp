@@ -7,6 +7,8 @@
 #include <iterator>
 #include <vector>
 
+#include "sim/tick.h"
+
 using namespace dr;
 
 namespace {
@@ -42,6 +44,21 @@ TEST_CASE("without jitter, packets keep their order") {
         link.server_end().send(numbered(i));
     }
     CHECK(receive_all(link.client_end()) == std::vector{0, 1, 2, 3, 4});
+}
+
+TEST_CASE("without jitter, a packet sent every tick arrives every tick") {
+    // 1, 3 and 6 ticks. Exact multiples are where rounding could make a packet a tick early or late.
+    for (const int latency_ticks : {1, 3, 6}) {
+        net::FakeLink link({.latency_seconds = latency_ticks / 60.0});
+        for (int tick = 0; tick < 100'000; ++tick) {
+            link.advance(sim::kTickSeconds);
+            link.client_end().send(numbered(tick % 256));
+            const std::vector<int> arrived = receive_all(link.server_end());
+            if (tick >= latency_ticks) {
+                REQUIRE(arrived == std::vector{(tick - latency_ticks) % 256});
+            }
+        }
+    }
 }
 
 TEST_CASE("jitter delays packets by different amounts, so some arrive out of order") {
