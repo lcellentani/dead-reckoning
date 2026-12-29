@@ -40,23 +40,24 @@ net::FakeLinkSettings to_link_settings(const LinkSliders& sliders) {
             .loss = sliders.loss_percent / 100.0};
 }
 
-LinkSliders draw_sliders(LinkSliders sliders) {
+Controls draw_controls(Controls controls) {
     ImGui::SetNextWindowPos({0.0f, 0.0f});
     ImGui::SetNextWindowSize({ImGui::GetIO().DisplaySize.x, 0.0f});
-    ImGui::Begin("Network", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove);
+    ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove);
     ImGui::PushItemWidth(0.5f * ImGui::GetIO().DisplaySize.x);
     // AlwaysClamp also limits numbers typed in after Ctrl+click.
     constexpr ImGuiSliderFlags kFlags = ImGuiSliderFlags_AlwaysClamp;
-    ImGui::SliderFloat("Latency, each way", &sliders.latency_ms, 0.0f, 300.0f, "%.0f ms", kFlags);
-    ImGui::SliderFloat("Jitter: up to this much later", &sliders.jitter_ms, 0.0f, 200.0f, "%.0f ms", kFlags);
-    ImGui::SliderFloat("Packets lost", &sliders.loss_percent, 0.0f, 50.0f, "%.0f %%", kFlags);
+    ImGui::SliderFloat("Latency, each way", &controls.link.latency_ms, 0.0f, 300.0f, "%.0f ms", kFlags);
+    ImGui::SliderFloat("Jitter: up to this much later", &controls.link.jitter_ms, 0.0f, 200.0f, "%.0f ms", kFlags);
+    ImGui::SliderFloat("Packets lost", &controls.link.loss_percent, 0.0f, 50.0f, "%.0f %%", kFlags);
     ImGui::PopItemWidth();
+    ImGui::Checkbox("Prediction: move your dot without waiting for the server", &controls.techniques.prediction);
     ImGui::Text("Hold the left or right arrow key, or A and D, to move your dot. Esc quits.");
     ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kClientColor), "Dot: where your client draws it");
     ImGui::SameLine(0.0f, 40.0f);
     ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kServerColor), "Ring: where the server has it right now");
     ImGui::End();
-    return sliders;
+    return controls;
 }
 
 void draw_dots(const Picture& picture, float direction) {

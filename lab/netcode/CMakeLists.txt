@@ -4,7 +4,7 @@ add_library(netcode_lab_core STATIC client.cpp dots.cpp lab.cpp messages.cpp rem
 target_include_directories(netcode_lab_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(netcode_lab_core PUBLIC dr_net dr_sim PRIVATE dr_options)
 
-add_executable(netcode_lab_tests tests/lab_test.cpp tests/messages_test.cpp)
+add_executable(netcode_lab_tests tests/lab_test.cpp tests/messages_test.cpp tests/prediction_test.cpp)
 target_link_libraries(netcode_lab_tests PRIVATE dr_options netcode_lab_core doctest::doctest_with_main)
 add_test(NAME netcode_lab COMMAND netcode_lab_tests)
 

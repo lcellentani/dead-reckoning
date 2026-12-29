@@ -107,7 +107,7 @@ Ludo has not written netcode before. This small program exists so he can judge M
 
 It is built in four pieces, each one something to run: (1) two dots, the server's view and the sliders, (2) prediction, (3) reconciliation, (4) interpolation. Ludo writes the reconciliation function himself, against a failing test.
 
-- [ ] Sliders for latency, jitter and packet loss.
+- [x] Sliders for latency, jitter and packet loss.
 - [ ] Separate switches for prediction, reconciliation and interpolation.
 - [x] It draws where the server thinks each dot is, next to where the client draws it.
 - [ ] **Ludo judges:** he can say what each switch fixes, and predict what breaks before turning it off.

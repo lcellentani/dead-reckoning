@@ -14,10 +14,16 @@ struct LinkSliders {
 
 [[nodiscard]] net::FakeLinkSettings to_link_settings(const LinkSliders& sliders);
 
+// Everything the player can set.
+struct Controls {
+    LinkSliders link;
+    Techniques techniques;
+};
+
 // Both draw with Dear ImGui, between its NewFrame() and Render().
 
-// Returns the sliders as the player left them.
-[[nodiscard]] LinkSliders draw_sliders(LinkSliders sliders);
+// Returns the controls as the player left them.
+[[nodiscard]] Controls draw_controls(Controls controls);
 // Direction is the key held right now, before any lag, to compare the dots with.
 void draw_dots(const Picture& picture, float direction);
 

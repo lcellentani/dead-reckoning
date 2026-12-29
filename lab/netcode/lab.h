@@ -30,7 +30,7 @@ public:
     explicit Lab(const net::FakeLinkSettings& link_settings);
 
     // One tick for both sides. Direction is the player's key, as in move_dot().
-    void tick(float direction);
+    void tick(float direction, const Techniques& techniques = {});
 
     void change_link(const net::FakeLinkSettings& settings) { link_.change_settings(settings); }
 

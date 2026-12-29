@@ -1,8 +1,8 @@
 // The netcode lab's window: sliders for the network, and two dots to see what it does to them.
 //
-//   netcode_lab                             play
-//   netcode_lab --screenshot out.png 40     press RIGHT on tick 31 of a fixed script, save a picture after tick 40,
-//                                           and exit. Different ticks make a series.
+//   netcode_lab                                        play
+//   netcode_lab --screenshot out.png 40 [prediction]   hold RIGHT from tick 31 to 60 of a fixed script, save a picture
+//                                                      after tick 40, and exit. Different ticks make a series.
 //
 // This file only runs the window and the clock. What happens to the dots is decided elsewhere:
 //
@@ -12,7 +12,7 @@
 //   messages.h          what an input and a snapshot contain
 //   dots.cpp            how a dot moves
 //   remote_player.cpp   what the other player does
-//   draw_lab.cpp        the sliders and the picture. It decides nothing
+//   draw_lab.cpp        the sliders, the switches and the picture. It decides nothing
 //
 // Latency, jitter and loss are the game's own: src/net/fake_link.cpp.
 
@@ -139,8 +139,8 @@ float held_direction() {
 void play(LabWindow& window) {
     using Clock = std::chrono::steady_clock;
 
-    lab::LinkSliders sliders;
-    lab::Lab lab(lab::to_link_settings(sliders));
+    lab::Controls controls;
+    lab::Lab lab(lab::to_link_settings(controls.link));
     client::TickClock tick_clock;
     Clock::time_point last_frame = Clock::now();
 
@@ -150,34 +150,35 @@ void play(LabWindow& window) {
         last_frame = now;
 
         window.begin_frame();
-        sliders = lab::draw_sliders(sliders);
-        lab.change_link(lab::to_link_settings(sliders));
+        controls = lab::draw_controls(controls);
+        lab.change_link(lab::to_link_settings(controls.link));
 
         const float direction = held_direction();
         const int ticks_due = tick_clock.advance(frame_seconds);
         for (int i = 0; i < ticks_due; ++i) {
-            lab.tick(direction);
+            lab.tick(direction, controls.techniques);
         }
         lab::draw_dots(lab::blend(lab.previous(), lab.latest(), tick_clock.fraction()), direction);
         window.show();
     }
 }
 
-void save_script_picture(LabWindow& window, const std::string& path, int ticks) {
-    constexpr int kTicksBeforeKey = 30;
+void save_script_picture(LabWindow& window, const std::string& path, int ticks, const lab::Techniques& techniques) {
+    constexpr int kKeyDownTick = 30;
+    constexpr int kKeyUpTick = 60;
 
-    const lab::LinkSliders sliders;
-    lab::Lab lab(lab::to_link_settings(sliders));
+    const lab::Controls controls{.link = {}, .techniques = techniques};
+    lab::Lab lab(lab::to_link_settings(controls.link));
     float direction = 0.0f;
     for (int tick = 0; tick < ticks; ++tick) {
-        direction = tick < kTicksBeforeKey ? 0.0f : 1.0f;
-        lab.tick(direction);
+        direction = tick >= kKeyDownTick && tick < kKeyUpTick ? 1.0f : 0.0f;
+        lab.tick(direction, techniques);
     }
     // Twice, because ImGui measures a window on its first frame and only shows it on the second.
     for (int frame = 0; frame < 2; ++frame) {
         window.begin_frame();
-        // Nobody can move the sliders here, so there is nothing to keep.
-        static_cast<void>(lab::draw_sliders(sliders));
+        // Nobody can use the controls here, so there is nothing to keep.
+        static_cast<void>(lab::draw_controls(controls));
         lab::draw_dots(lab.latest(), direction);
         window.save_picture(path);
     }
@@ -186,15 +187,16 @@ void save_script_picture(LabWindow& window, const std::string& path, int ticks) 
 }  // namespace
 
 int main(int argc, char** argv) {
-    const bool scripted = argc == 4 && std::string_view(argv[1]) == "--screenshot";
+    const bool predicting = argc == 5 && std::string_view(argv[4]) == "prediction";
+    const bool scripted = (argc == 4 || predicting) && std::string_view(argv[1]) == "--screenshot";
     if (argc != 1 && !scripted) {
-        std::fputs("usage: netcode_lab [--screenshot <file.png> <tick>]\n", stderr);
+        std::fputs("usage: netcode_lab [--screenshot <file.png> <tick> [prediction]]\n", stderr);
         return 2;
     }
     try {
         LabWindow window(!scripted);
         if (scripted) {
-            save_script_picture(window, argv[2], std::atoi(argv[3]));
+            save_script_picture(window, argv[2], std::atoi(argv[3]), {.prediction = predicting});
         } else {
             play(window);
         }
