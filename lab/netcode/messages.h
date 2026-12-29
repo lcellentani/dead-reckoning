@@ -30,7 +30,9 @@ struct Snapshot {
 [[nodiscard]] net::Packet write_input(const Input& input);
 [[nodiscard]] net::Packet write_snapshot(const Snapshot& snapshot);
 
-// Both return nothing for a packet that is damaged or cut short.
+// Inputs are only read by the server, and snapshots only by the client.
+//
+// Both return nothing for a packet that is damaged or cut short. The reader then goes on as if it had never arrived.
 [[nodiscard]] std::optional<Input> read_input(const net::Packet& packet);
 [[nodiscard]] std::optional<Snapshot> read_snapshot(const net::Packet& packet);
 
