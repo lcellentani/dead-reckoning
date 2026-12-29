@@ -5,7 +5,10 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <vector>
+
+#include "remote_player.h"
 
 using namespace dr;
 
@@ -89,6 +92,18 @@ TEST_CASE("with jitter or loss, a dot stands still on some ticks, then jumps to 
         const std::vector<float> steps = remote_steps(link);
         CHECK(std::ranges::min(steps) == 0.0f);
         CHECK(std::ranges::max(steps) > 1.9f * kStep);
+    }
+}
+
+TEST_CASE("when the server misses inputs, it keeps moving the dot as the last one said") {
+    lab::Lab lab({.loss = 0.5});
+    // Long enough for at least one input with the key held to get through.
+    for (int tick = 0; tick < 10; ++tick) {
+        lab.tick(kRight);
+    }
+    for (int tick = 0; tick < 50; ++tick) {
+        lab.tick(kRight);
+        CHECK(lab.latest().server.own - lab.previous().server.own == doctest::Approx(kStep).epsilon(0.001));
     }
 }
 

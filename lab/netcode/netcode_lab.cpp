@@ -3,6 +3,18 @@
 //   netcode_lab                             play
 //   netcode_lab --screenshot out.png 40     press RIGHT on tick 31 of a fixed script, save a picture after tick 40,
 //                                           and exit. Different ticks make a series.
+//
+// This file only runs the window and the clock. What happens to the dots is decided elsewhere:
+//
+//   lab.cpp             one tick, both sides, in order: input, server, snapshot. Start here
+//   client.cpp          what the client sends, what it remembers, and where it draws the dots
+//   server.cpp          where the dots really are, and what happens when an input is missing
+//   messages.h          what an input and a snapshot contain
+//   dots.cpp            how a dot moves
+//   remote_player.cpp   what the other player does
+//   draw_lab.cpp        the sliders and the picture. It decides nothing
+//
+// Latency, jitter and loss are the game's own: src/net/fake_link.cpp.
 
 // We have an ordinary main(), so SDL must not replace it with its own.
 #define SDL_MAIN_HANDLED

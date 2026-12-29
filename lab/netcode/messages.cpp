@@ -6,14 +6,14 @@ namespace dr::lab {
 
 net::Packet write_input(const Input& input) {
     net::Packet packet;
-    net::write_u32(packet, input.tick);
+    net::write_u32(packet, input.client_tick);
     net::write_f32(packet, input.direction);
     return packet;
 }
 
 net::Packet write_snapshot(const Snapshot& snapshot) {
     net::Packet packet;
-    net::write_u32(packet, snapshot.tick);
+    net::write_u32(packet, snapshot.server_tick);
     net::write_f32(packet, snapshot.dots.own);
     net::write_f32(packet, snapshot.dots.remote);
     return packet;
@@ -22,7 +22,7 @@ net::Packet write_snapshot(const Snapshot& snapshot) {
 std::optional<Input> read_input(const net::Packet& packet) {
     net::ByteReader reader{.remaining = packet};
     Input input;
-    input.tick = net::read_u32(reader);
+    input.client_tick = net::read_u32(reader);
     input.direction = net::read_f32(reader);
     return reader.ok ? std::optional(input) : std::nullopt;
 }
@@ -30,7 +30,7 @@ std::optional<Input> read_input(const net::Packet& packet) {
 std::optional<Snapshot> read_snapshot(const net::Packet& packet) {
     net::ByteReader reader{.remaining = packet};
     Snapshot snapshot;
-    snapshot.tick = net::read_u32(reader);
+    snapshot.server_tick = net::read_u32(reader);
     snapshot.dots.own = net::read_f32(reader);
     snapshot.dots.remote = net::read_f32(reader);
     return reader.ok ? std::optional(snapshot) : std::nullopt;

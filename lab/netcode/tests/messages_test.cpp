@@ -5,10 +5,10 @@
 using namespace dr;
 
 TEST_CASE("an input and a snapshot survive the trip") {
-    const lab::Input input{.tick = 7, .direction = -1.0f};
+    const lab::Input input{.client_tick = 7, .direction = -1.0f};
     CHECK(lab::read_input(lab::write_input(input)) == input);
 
-    const lab::Snapshot snapshot{.tick = 8, .dots = {.own = 1.5f, .remote = 2.5f}};
+    const lab::Snapshot snapshot{.server_tick = 8, .dots = {.own = 1.5f, .remote = 2.5f}};
     CHECK(lab::read_snapshot(lab::write_snapshot(snapshot)) == snapshot);
 }
 

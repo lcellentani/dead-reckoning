@@ -96,7 +96,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | How do keys and the mouse become an input? | `src/client/controls.cpp` |
 | Who draws the text, crosshair and velocity marker? | `src/client/write_hud.cpp` decides what, `src/render/hud_painter.cpp` draws it |
 | Which numbers do I change to tune the feel? | `Flight` in `src/sim/include/sim/game_state.h`; the constants in `src/sim/include/sim/flight.h` and `wall_hit.h`; the mouse in `src/client/include/client/player_settings.h` |
-| How does the netcode lab work? | `Lab::tick` in `lab/netcode/lab.cpp` |
+| How does the netcode lab work? | The list at the top of `lab/netcode/netcode_lab.cpp`, then `Lab::tick` in `lab/netcode/lab.cpp` |
 
 ## Glossary
 

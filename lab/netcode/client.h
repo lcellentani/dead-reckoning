@@ -10,8 +10,8 @@ namespace dr::lab {
 
 // What the player's computer knows. It cannot look at the Server, only wait for packets.
 struct Client {
-    // The tick of the last input sent.
-    std::uint32_t input_tick = 0;
+    // The client_tick of the last input sent.
+    std::uint32_t tick = 0;
     // The newest one received. Before the first arrives, the dots stand where every game starts.
     Snapshot snapshot;
 };

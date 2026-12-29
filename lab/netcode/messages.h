@@ -10,8 +10,8 @@ namespace dr::lab {
 
 // Client to server, once per tick.
 struct Input {
-    // Counts up from 1, so the server can tell which of two inputs is newer. 0 means "none yet".
-    std::uint32_t tick = 0;
+    // The client's own count, from 1, so the server can tell which of two inputs is newer. 0 means "none yet".
+    std::uint32_t client_tick = 0;
     // As in move_dot().
     float direction = 0.0f;
 
@@ -20,8 +20,8 @@ struct Input {
 
 // Server to client, once per tick: the whole state, so a lost one is simply replaced by the next.
 struct Snapshot {
-    // The server's own tick, which has nothing to do with the tick of an Input.
-    std::uint32_t tick = 0;
+    // The server's own count. It does not say which Input the server had got to: that depends on what got through.
+    std::uint32_t server_tick = 0;
     Dots dots;
 
     bool operator==(const Snapshot&) const = default;

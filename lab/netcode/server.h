@@ -12,7 +12,7 @@ namespace dr::lab {
 struct Server {
     std::uint32_t tick = 0;
     Dots dots;
-    // The newest one received. It is used again on every tick for which no newer one has arrived.
+    // The newest one received.
     Input input;
 };
 

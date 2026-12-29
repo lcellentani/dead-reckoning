@@ -1,6 +1,6 @@
 # The netcode lab: a small program for learning, next to the game and not part of it. It may use the game's modules, but
 # none of them may use it. What needs no window is a library, so that it is also tested on Linux.
-add_library(netcode_lab_core STATIC client.cpp dots.cpp lab.cpp messages.cpp server.cpp)
+add_library(netcode_lab_core STATIC client.cpp dots.cpp lab.cpp messages.cpp remote_player.cpp server.cpp)
 target_include_directories(netcode_lab_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(netcode_lab_core PUBLIC dr_net dr_sim PRIVATE dr_options)
 

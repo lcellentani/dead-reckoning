@@ -5,15 +5,15 @@
 namespace dr::lab {
 
 void send_input(Client& client, float direction, net::Link& link) {
-    ++client.input_tick;
-    link.send(write_input({.tick = client.input_tick, .direction = direction}));
+    ++client.tick;
+    link.send(write_input({.client_tick = client.tick, .direction = direction}));
 }
 
 void receive_snapshots(Client& client, net::Link& link) {
     while (const auto packet = link.receive()) {
         const std::optional<Snapshot> snapshot = read_snapshot(*packet);
         // With jitter, packets overtake each other. Showing an older snapshot would make the dots jump back.
-        if (snapshot && snapshot->tick > client.snapshot.tick) {
+        if (snapshot && snapshot->server_tick > client.snapshot.server_tick) {
             client.snapshot = *snapshot;
         }
     }
