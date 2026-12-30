@@ -118,7 +118,7 @@ M2 proves that a second ship moves, looks and collides right over a network, and
 
 Ludo drafted these checks (commit `a0a3b69`) and agreed the cuts and additions with Claude on 2026-12-30, who rewrote the list. The level stays as it was in M1, apart from where players start, so that anything that feels different comes from the network.
 
-"The bad link" is 100 ms round trip, 20 ms jitter and 5% loss. *Open* marks what must be settled before M2 starts. The size and the bump come from a throwaway without a network (branch `try-ships`, not to be merged), which Ludo flew on 2026-12-30.
+"The bad link" is 100 ms round trip, 20 ms jitter and 5% loss. *Open* marks what must be settled before M2 starts. The size, the bump and the size of a correction come from a throwaway without a network (branch `try-ships`, not to be merged), which Ludo flew before M2 started.
 
 **Connection**
 
@@ -130,8 +130,8 @@ Ludo drafted these checks (commit `a0a3b69`) and agreed the cuts and additions w
 **Own ship**
 
 - [ ] It is predicted and reconciled: whatever the lag, it answers a key or the mouse in the same tick.
-- [ ] On the bad link it stays within an agreed error of the server, also while turning and changing keys. Steady straight flight is the easy case, because there the server guesses a missing input right. *Open: the error. If the server misses one changed input, the ship is up to 0.3 m off after 100 ms, and after three in a row about 1 m.*
-- [ ] The same holds while it scrapes a wall or clips an edge, and hiding a correction never moves the camera into a wall. *Open: how big a jump may still be seen. With one missed input, the worst case at a wall was 0.5 m.*
+- [ ] On the bad link, 95% of its corrections move it at most 0.5 m, and none more than 0.75 m, also while turning and changing keys. Steady straight flight is the easy case, because there the server guesses a missing input right. Ludo noticed 1 of 10 pushes of 0.5 m, and 4 of 10 of 0.75 m. One missed input stays below that: up to 0.3 m after 100 ms, 0.5 m at a wall. Three in a row do not: about 1 m, 1.4 m at a wall. *Open: how far a correction may turn it. The throwaway only moved the ship, and one missed input in a fast mouse flick is about 5 degrees.*
+- [ ] The same holds while it scrapes a wall or clips an edge. The picture takes 0.1 s to follow a correction, and that never moves the camera into a wall.
 - [ ] From the same start and with the same inputs, a minute of flight on Windows and on Linux ends within 1 mm.
 
 **The other ship**
