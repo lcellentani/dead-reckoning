@@ -2,7 +2,7 @@
 
 **Current milestone: the netcode lab**, complete on 2026-12-30. M2 starts when Ludo says so.
 
-Each milestone ends with something Ludo can run. The checks for M2 and M3 are drafts for him to rewrite when he gets there. Networking comes second because it shapes everything after it.
+Each milestone ends with something Ludo can run. The checks for M3 are a draft for him to rewrite when he gets there. Networking comes second because it shapes everything after it.
 
 ## M0: Walking skeleton
 
@@ -114,22 +114,42 @@ It is built in four pieces, each one something to run: (1) two dots, the server'
 
 ## M2: Two ships
 
-More checks wait under "Parked checks".
+M2 proves that a second ship moves, looks and collides right over a network, and is the right size.
+
+Ludo drafted these checks (commit `a0a3b69`) and agreed the cuts and additions with Claude on 2026-12-30, who rewrote the list. The level stays as it was in M1, apart from where players start, so that anything that feels different comes from the network.
+
+"The bad link" is 100 ms round trip, 20 ms jitter and 5% loss. *Open* marks what must be settled before M2 starts. The size and the bump come from a throwaway without a network (branch `try-ships`, not to be merged).
+
+**Connection**
 
 - [ ] A dedicated server in WSL2 and two Windows clients run as separate processes and connect over UDP.
-- [ ] Own ship is predicted and reconciled; the other ship is interpolated.
-- [ ] A test with 100 ms round trip, 20 ms jitter and 5% loss keeps the predicted ship within an agreed error of the server.
-- [ ] A debug panel shows round trip, loss, and size of corrections, and can add fake lag live. It has the same three switches as the lab.
-- [ ] Joining, leaving and timing out work.
-- [ ] Local thrust/rotation feels immediate under client-side prediction, with no rubber-banding during straight-line flight
-- [ ] Both ships fly through narrow tunnels, vents, and multi-axis intersections without snagging on seam edges or getting wedged in corners.
-- [ ] High-speed boost impacts against walls and pillars resolve cleanly (slide or bounce) instead of tunneling out of bounds.
-- [ ] When Client A scrapes a wall on its screen, the server agrees closely enough that reconciliation does not snap the ship backward into the geometry.
-- [ ] Each client sees the other ship's position, orientation, and angular velocity smoothly across tick boundaries.
-- [ ] World space, forward/up vectors, and angular deltas match identically on server and clients.
-- [ ] Ability to dump input + authoritative snapshot streams for deterministic reproduction of a bad corridor collision.
+- [ ] Joining, leaving and timing out work. *Open: how long a silent player stays, and what the others see when one leaves.*
 - [ ] A client and a server built from different versions refuse to connect, and say why.
-- [ ] **Ludo judges:** flying at 100 ms feels the same as offline.
+- [ ] Every player starts at their own spot in the small room, in sight of the others, and never inside another ship.
+
+**Own ship**
+
+- [ ] It is predicted and reconciled: whatever the lag, it answers a key or the mouse in the same tick.
+- [ ] On the bad link it stays within an agreed error of the server, also while turning and changing keys. Steady straight flight is the easy case, because there the server guesses a missing input right. *Open: the error. If the server misses one changed input, the ship is up to 0.3 m off after 100 ms, and after three in a row about 1 m.*
+- [ ] The same holds while it scrapes a wall or clips an edge, and hiding a correction never moves the camera into a wall. *Open: how big a jump may still be seen. With one missed input, the worst case at a wall was 0.5 m.*
+- [ ] From the same start and with the same inputs, a minute of flight on Windows and on Linux ends within 1 mm.
+
+**The other ship**
+
+- [ ] It is interpolated: on the bad link its position and orientation change evenly from tick to tick, without stalls or jumps. That has a price, and it is not a bug: with a delay of 100 ms, as in the lab, a ship at full speed is drawn about 4 m behind where the server has it. *Open: how even.*
+- [ ] It is drawn as large as it collides, and shows where its nose and its top are. There is one stand-in ship, not several designs. *Open: its size, and how far wings and other extensions, which are only drawn, may stick out.*
+- [ ] Two ships that touch push each other apart, instead of overlapping or passing through. With a wall behind one of them, neither gets stuck or leaves the level. *Open: how hard, and what it may look like on the bad link.*
+
+**Tools**
+
+- [ ] A debug panel shows round trip, loss, and size of corrections, and can add fake lag live. It has the same three switches as the lab.
+- [ ] A client can fly the lap by itself. With two windows on one computer, the one without focus lets go of its controls, so the other ship would never move.
+- [ ] A client can record a flight: its inputs and the snapshots it received. Replaying the recording without a window gives the same corrections.
+
+**Ludo judges**
+
+- [ ] Flying at 100 ms feels the same as offline.
+- [ ] He has flown every tunnel and room with a second ship, and written down here which ones feel too tight or too empty. That decides the sizes for M3.
 
 ## M3: Combat
 
@@ -152,12 +172,7 @@ Starts with a decision: co-op against AI enemies, or player-versus-player deathm
 
 ## Parked checks
 
-Cut from M1 on 2026-12-28, in Ludo's wording apart from small trims. Read the matching group before writing a milestone's checks. The full first draft is in commit `317fc6b`.
-
-**For M2, when there is a second ship**
-
-- Colliding with enemies or other players transfers a crisp, mutual impulse, so both ships bounce apart cleanly rather than overlapping or passing through each other.
-- A client and a server built from different versions refuse to connect, and say why. (Added by Claude: the tests for unsent fields cannot see this.)
+Cut from M1 on 2026-12-28, in Ludo's wording apart from small trims. Read the matching group before writing a milestone's checks. The full first draft is in commit `317fc6b`. The points for a second ship moved to M2 on 2026-12-30.
 
 **For M4, when a level is designed for playing**
 
@@ -166,6 +181,7 @@ Cut from M1 on 2026-12-28, in Ludo's wording apart from small trims. Read the ma
 - Tight, high-speed tunnels regularly open into larger multi-tiered rooms (arenas) that give players room to circle-strafe, trichord and read enemy positions.
 - Dead-end nooks, sharp acute corners and overhanging struts are wide enough that the ship can always turn around or back out cleanly.
 - Distinct colour palettes, lighting temperatures or unique geometric props differentiate major zones, so players know where they are even when flying upside down.
+- Junctions, where a player can choose between ways. The test level is a single loop, so everyone knows where the other ship will come out. (Cut from M2, with vents and intersections. It may be wanted in M3.)
 
 **Controls and settings, no milestone yet**
 
