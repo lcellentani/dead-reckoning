@@ -30,6 +30,13 @@ For every other choice, pick one, move on, and record it in `docs/DECISIONS.md` 
 
 Before a new feature or check goes into a milestone, however small, say whether it needs a throwaway version first. It does when a check depends on how something feels or looks, and nobody can write down the numbers or the behaviour yet. A throwaway lives on its own branch, is never merged, and ends in checks that say what Ludo wants.
 
+When a piece of work teaches something new to Ludo, such as netcode, he writes its core function:
+
+1. Say which function you leave to him before you build the piece. Prepare everything around it, and a test that fails until it works.
+2. Give hints before any solution, then review what he wrote.
+3. Ask him to explain it in his own words. Confirm what is right, and correct the exact part that is off.
+4. When the piece lands, run "Find this" from the `tour` skill.
+
 ## The harness
 
 The harness is everything that keeps your work right without Ludo watching. Guides steer you beforehand: this file, `docs/`, the skills. Sensors tell you afterwards: tests, build rules, screenshots, debug output.
