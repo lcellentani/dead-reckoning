@@ -118,7 +118,7 @@ M2 proves that a second ship moves, looks and collides right over a network, and
 
 Ludo drafted these checks (commit `a0a3b69`) and agreed the cuts and additions with Claude on 2026-12-30, who rewrote the list. The level stays as it was in M1, apart from where players start, so that anything that feels different comes from the network.
 
-"The bad link" is 100 ms round trip, 20 ms jitter and 5% loss. *Open* marks what must be settled before M2 starts. The size and the bump come from a throwaway without a network (branch `try-ships`, not to be merged).
+"The bad link" is 100 ms round trip, 20 ms jitter and 5% loss. *Open* marks what must be settled before M2 starts. The size comes from a throwaway without a network (branch `try-ships`, not to be merged), which Ludo flew on 2026-12-30. The bump is still to be found there.
 
 **Connection**
 
@@ -137,7 +137,8 @@ Ludo drafted these checks (commit `a0a3b69`) and agreed the cuts and additions w
 **The other ship**
 
 - [ ] It is interpolated: on the bad link its position and orientation change evenly from tick to tick, without stalls or jumps. That has a price, and it is not a bug: with a delay of 100 ms, as in the lab, a ship at full speed is drawn about 4 m behind where the server has it. *Open: how even.*
-- [ ] It is drawn as large as it collides, and shows where its nose and its top are. There is one stand-in ship, not several designs. *Open: its size, and how far wings and other extensions, which are only drawn, may stick out.*
+- [ ] Every ship collides as a sphere 3 m across, where M1 had 2 m, and the M1 checks still pass at that size.
+- [ ] It is drawn at most 0.5 m beyond that sphere, so 4 m from wingtip to wingtip, and shows where its nose and its top are. What sticks out is only drawn: it can dip into a wall or another ship. There is one stand-in ship, a rough fighter, not several designs.
 - [ ] Two ships that touch push each other apart, instead of overlapping or passing through. With a wall behind one of them, neither gets stuck or leaves the level. *Open: how hard, and what it may look like on the bad link.*
 
 **Tools**
