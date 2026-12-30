@@ -121,6 +121,14 @@ More checks wait under "Parked checks".
 - [ ] A test with 100 ms round trip, 20 ms jitter and 5% loss keeps the predicted ship within an agreed error of the server.
 - [ ] A debug panel shows round trip, loss, and size of corrections, and can add fake lag live. It has the same three switches as the lab.
 - [ ] Joining, leaving and timing out work.
+- [ ] Local thrust/rotation feels immediate under client-side prediction, with no rubber-banding during straight-line flight
+- [ ] Both ships fly through narrow tunnels, vents, and multi-axis intersections without snagging on seam edges or getting wedged in corners.
+- [ ] High-speed boost impacts against walls and pillars resolve cleanly (slide or bounce) instead of tunneling out of bounds.
+- [ ] When Client A scrapes a wall on its screen, the server agrees closely enough that reconciliation does not snap the ship backward into the geometry.
+- [ ] Each client sees the other ship's position, orientation, and angular velocity smoothly across tick boundaries.
+- [ ] World space, forward/up vectors, and angular deltas match identically on server and clients.
+- [ ] Ability to dump input + authoritative snapshot streams for deterministic reproduction of a bad corridor collision.
+- [ ] A client and a server built from different versions refuse to connect, and say why.
 - [ ] **Ludo judges:** flying at 100 ms feels the same as offline.
 
 ## M3: Combat
