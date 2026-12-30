@@ -165,3 +165,11 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Dots have no glide:** a glide softens starts and stops, which is where lag shows.
 - **The remote player has no link:** the server moves it by a fixed pattern. The lab only shows how it looks from the client's side.
 - **Gave up:** sharing the client and server code with M2. It will be written again there, for ships.
+
+## 25. In the lab, the remote dot is shown a fixed 100 ms behind the newest snapshot, on its own clock
+
+- **Choice:** the client keeps a second of snapshots and a clock, `shown_tick`, 6 ticks behind the newest one. The clock runs by itself, and each tick corrects 2% of its error.
+- **Why a clock:** the newest snapshot arrives unevenly. Tied to it directly, the dot stutters as if there were no interpolation. A test fails if someone does that.
+- **Why 100 ms:** with a snapshot every tick, it covers 50 ms of jitter and 20% loss without a stall. At the far end of the sliders the dot still stalls now and then.
+- **Gave up:** the remote dot is 100 ms older than it needs to be on a good link. After a change of latency, the clock takes a second or two to settle.
+- **Change if:** M2 needs less delay. Then measure the jitter and set the delay from it.

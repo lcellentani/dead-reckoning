@@ -1,14 +1,16 @@
 // The netcode lab's window: sliders for the network, and two dots to see what it does to them.
 //
 //   netcode_lab                                        play
-//   netcode_lab --screenshot out.png 40 [prediction]   hold RIGHT from tick 31 to 60 of a fixed script, save a picture
+//   netcode_lab --screenshot out.png 40 [technique]    hold RIGHT from tick 31 to 60 of a fixed script, save a picture
 //                                                      after tick 40, and exit. Different ticks make a series.
+//                                                      The technique is "prediction" or "interpolation".
 //
 // This file only runs the window and the clock. What happens to the dots is decided elsewhere:
 //
 //   lab.cpp             one tick, both sides, in order: input, server, snapshot. Start here
 //   client.cpp          what the client sends, what it remembers, and where it draws the dots
 //   reconcile.cpp       how the client corrects its prediction
+//   interpolate.cpp     where the client puts the remote dot between two snapshots
 //   server.cpp          where the dots really are, and what happens when an input is missing
 //   messages.h          what an input and a snapshot contain
 //   dots.cpp            how a dot moves
@@ -189,15 +191,17 @@ void save_script_picture(LabWindow& window, const std::string& path, int ticks, 
 
 int main(int argc, char** argv) {
     const bool predicting = argc == 5 && std::string_view(argv[4]) == "prediction";
-    const bool scripted = (argc == 4 || predicting) && std::string_view(argv[1]) == "--screenshot";
+    const bool interpolating = argc == 5 && std::string_view(argv[4]) == "interpolation";
+    const bool scripted = (argc == 4 || predicting || interpolating) && std::string_view(argv[1]) == "--screenshot";
     if (argc != 1 && !scripted) {
-        std::fputs("usage: netcode_lab [--screenshot <file.png> <tick> [prediction]]\n", stderr);
+        std::fputs("usage: netcode_lab [--screenshot <file.png> <tick> [prediction|interpolation]]\n", stderr);
         return 2;
     }
     try {
         LabWindow window(!scripted);
         if (scripted) {
-            save_script_picture(window, argv[2], std::atoi(argv[3]), {.prediction = predicting});
+            save_script_picture(window, argv[2], std::atoi(argv[3]),
+                                {.prediction = predicting, .interpolation = interpolating});
         } else {
             play(window);
         }

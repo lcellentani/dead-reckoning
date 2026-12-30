@@ -105,10 +105,10 @@ What he found on 2026-12-28, flying alone at 29 m/s. The sizes are the clear spa
 
 Ludo has not written netcode before. This small program exists so he can judge M2. Two dots move on a line: one is his, one is remote. It lives in `lab/netcode/`, and no game code depends on it.
 
-It is built in four pieces, each one something to run: (1) two dots, the server's view and the sliders, (2) prediction, (3) reconciliation, (4) interpolation. Ludo writes the reconciliation function himself, against a failing test.
+It is built in four pieces, each one something to run: (1) two dots, the server's view and the sliders, (2) prediction, (3) reconciliation, (4) interpolation. Ludo writes the reconciliation and interpolation functions himself, against failing tests.
 
 - [x] Sliders for latency, jitter and packet loss.
-- [ ] Separate switches for prediction, reconciliation and interpolation.
+- [x] Separate switches for prediction, reconciliation and interpolation.
 - [x] It draws where the server thinks each dot is, next to where the client draws it.
 - [ ] **Ludo judges:** he can say what each switch fixes, and predict what breaks before turning it off.
 

@@ -56,6 +56,8 @@ Controls draw_controls(Controls controls) {
     ImGui::Checkbox("Reconciliation: correct your dot whenever the server answers",
                     &controls.techniques.reconciliation);
     ImGui::EndDisabled();
+    ImGui::Checkbox("Interpolation: glide the remote dot from snapshot to snapshot",
+                    &controls.techniques.interpolation);
     ImGui::Text("Hold the left or right arrow key, or A and D, to move your dot. Esc quits.");
     ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kClientColor), "Dot: where your client draws it");
     ImGui::SameLine(0.0f, 40.0f);

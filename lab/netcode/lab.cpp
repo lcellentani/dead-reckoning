@@ -19,6 +19,7 @@ void Lab::tick(float direction, const Techniques& techniques) {
     predict(client_, direction, techniques);
     lab::tick(server_, link_.server_end());
     receive_snapshots(client_, link_.client_end(), techniques);
+    advance_shown_tick(client_);
 
     previous_ = latest_;
     latest_ = {.server = server_.dots, .client = place_dots(client_, techniques)};
