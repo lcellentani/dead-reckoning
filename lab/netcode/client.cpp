@@ -2,11 +2,22 @@
 
 #include <optional>
 
+#include "reconcile.h"
+
 namespace dr::lab {
 
 void send_input(Client& client, float direction, net::Link& link) {
+    // Four seconds. Far longer than the slowest round trip that the sliders allow.
+    constexpr std::size_t kMaxSentInputs = 240;
+
     ++client.tick;
-    link.send(write_input({.client_tick = client.tick, .direction = direction}));
+    const Input input{.client_tick = client.tick, .direction = direction};
+    link.send(write_input(input));
+
+    client.sent_inputs.push_back(input);
+    if (client.sent_inputs.size() > kMaxSentInputs) {
+        client.sent_inputs.erase(client.sent_inputs.begin());
+    }
 }
 
 void predict(Client& client, float direction, const Techniques& techniques) {
@@ -16,17 +27,22 @@ void predict(Client& client, float direction, const Techniques& techniques) {
         return;
     }
     // Nothing here ever looks at the server's answer. When the server uses other inputs than we did, because one was
-    // lost or came too late, the two dots drift apart and stay apart. Reconciliation will correct that.
+    // lost or came too late, the two dots drift apart. Without reconciliation they stay apart.
     client.predicted_own = move_dot(client.predicted_own, direction);
 }
 
-void receive_snapshots(Client& client, net::Link& link) {
+void receive_snapshots(Client& client, net::Link& link, const Techniques& techniques) {
+    bool received = false;
     while (const auto packet = link.receive()) {
         const std::optional<Snapshot> snapshot = read_snapshot(*packet);
         // With jitter, packets overtake each other. Showing an older snapshot would make the dots jump back.
         if (snapshot && snapshot->server_tick > client.snapshot.server_tick) {
             client.snapshot = *snapshot;
+            received = true;
         }
+    }
+    if (received && techniques.prediction && techniques.reconciliation) {
+        client.predicted_own = reconcile(client.snapshot, client.sent_inputs);
     }
 }
 

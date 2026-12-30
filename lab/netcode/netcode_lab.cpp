@@ -8,6 +8,7 @@
 //
 //   lab.cpp             one tick, both sides, in order: input, server, snapshot. Start here
 //   client.cpp          what the client sends, what it remembers, and where it draws the dots
+//   reconcile.cpp       how the client corrects its prediction
 //   server.cpp          where the dots really are, and what happens when an input is missing
 //   messages.h          what an input and a snapshot contain
 //   dots.cpp            how a dot moves

@@ -22,6 +22,8 @@ struct Input {
 struct Snapshot {
     // The server's own count. It does not say which Input the server had got to: that depends on what got through.
     std::uint32_t server_tick = 0;
+    // That is what this says: the client_tick of the newest input that has moved the own dot. 0 means "none yet".
+    std::uint32_t last_used_input = 0;
     Dots dots;
 
     bool operator==(const Snapshot&) const = default;

@@ -52,6 +52,10 @@ Controls draw_controls(Controls controls) {
     ImGui::SliderFloat("Packets lost", &controls.link.loss_percent, 0.0f, 50.0f, "%.0f %%", kFlags);
     ImGui::PopItemWidth();
     ImGui::Checkbox("Prediction: move your dot without waiting for the server", &controls.techniques.prediction);
+    ImGui::BeginDisabled(!controls.techniques.prediction);
+    ImGui::Checkbox("Reconciliation: correct your dot whenever the server answers",
+                    &controls.techniques.reconciliation);
+    ImGui::EndDisabled();
     ImGui::Text("Hold the left or right arrow key, or A and D, to move your dot. Esc quits.");
     ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kClientColor), "Dot: where your client draws it");
     ImGui::SameLine(0.0f, 40.0f);

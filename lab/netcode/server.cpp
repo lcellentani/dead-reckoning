@@ -30,7 +30,8 @@ void tick(Server& server, net::Link& link) {
     server.dots.remote = move_dot(server.dots.remote, remote_direction(server.tick));
     ++server.tick;
 
-    link.send(write_snapshot({.server_tick = server.tick, .dots = server.dots}));
+    link.send(
+        write_snapshot({.server_tick = server.tick, .last_used_input = server.input.client_tick, .dots = server.dots}));
 }
 
 }  // namespace dr::lab
