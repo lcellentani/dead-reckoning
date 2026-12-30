@@ -39,6 +39,18 @@ Take 20 minutes after each milestone and answer four questions. Then change **on
 3. **Trust:** were my predictions right? Where can I watch Claude less next time, and where more?
 4. **Understanding:** can I find any behaviour in about a minute?
 
+### M2: Netcode Lab
+
+1. **Intent:** The checks said what the lab must show, but not what each technique should look like when it works, or what it costs. When interpolation was done, I was confused to see the remote dot far behind its ring, and that was correct. With reconciliation on, my dot still jumped under loss. Only the last check, predicting what each switch does, tested what I wanted from the lab: to understand netcode.
+
+2. **Harness:** No bug got past the tests, but the names and the file list sent me to the wrong place a few times. "Find this" caught that, and each time we fixed the code or the comments. What no rule covered was wording: "an input is lost" didn't say who missed it, and I mixed up client and server.
+
+3. **Trust:** All my predictions were wrong, but we introduced a new way of working, with hands-on coding sections where I took part. This helped me build a stronger understanding of the problem space, and gave me more confidence in navigating the generated code. Being more hands-on also made me realize that generated code needs to make a bigger effort to pick good names. I should pay more attention to whether names help understanding. The overall distribution of the new code in files and new constructs reflects much closely what I would do myself if not even better.
+
+4. **Understanding:** Every time I had to find where some behavior is implemented, I could consistently locate the code in a few minutes.
+
+**One change to the harness:** When a piece of work teaches me something new, I write its core function. When the piece lands, we run a "Find this" exercise to guide me through the code. Added to CLAUDE.md under "How we work" on 2026-12-30.
+
 ### M1: Flight
 
 **Intent:** The velocity marker. I introduced it with the crosshair right before we started M1, and its requirements and checks were not as clear and fleshed out as those for the movement. For the movement, I wrote a list of checks, we cut part of it, and then we built a prototype to translate feeling into numbers. The marker never went through that.
