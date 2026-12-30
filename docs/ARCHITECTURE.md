@@ -85,7 +85,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | What happens when I fire? | Not yet (M3) |
 | What is in a packet? | `src/net/include/net/messages.h` |
 | How do latency, jitter and loss work? | `src/net/fake_link.cpp` |
-| Where is a misprediction corrected? | Not yet (M2) |
+| Where is a misprediction corrected? | In the game, not yet (M2). In the lab, `lab/netcode/reconcile.cpp` |
 | How is motion smooth when frames and ticks do not line up? | `src/client/tick_clock.cpp`, then `src/scene/scene_history.cpp`. For the mouse, `src/client/mouse_motion.cpp` |
 | What does the player see, given a snapshot? | `src/client/write_scene.cpp` |
 | How does a cell get drawn, or skipped? | `Renderer::draw_surfaces` in `src/render/renderer.cpp`. Nothing is skipped yet |

@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current milestone: the netcode lab**
+**Current milestone: the netcode lab**, complete on 2026-12-30. M2 starts when Ludo says so.
 
 Each milestone ends with something Ludo can run. The checks for M2 and M3 are drafts for him to rewrite when he gets there. Networking comes second because it shapes everything after it.
 
@@ -110,7 +110,7 @@ It is built in four pieces, each one something to run: (1) two dots, the server'
 - [x] Sliders for latency, jitter and packet loss.
 - [x] Separate switches for prediction, reconciliation and interpolation.
 - [x] It draws where the server thinks each dot is, next to where the client draws it.
-- [ ] **Ludo judges:** he can say what each switch fixes, and predict what breaks before turning it off.
+- [x] **Ludo judges:** he can say what each switch fixes, and predict what breaks before turning it off.
 
 ## M2: Two ships
 

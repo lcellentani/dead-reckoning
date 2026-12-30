@@ -75,6 +75,48 @@ Less on module boundaries, more on how movement feels.
 
 Added by the `milestone-brief` skill.
 
+### Lab: netcode on a line (2026-12-30)
+
+**Run it**
+
+- Play: `build\windows\netcode_lab.exe`
+- Save a picture of tick 40: `build\windows\netcode_lab.exe --screenshot lab.png 40 prediction`
+- Build and test: the same commands as in M0.
+
+**What exists now**
+
+- Two dots on a line, a server and a client in one process, and the game's own fake link between them.
+- Sliders for latency, jitter and loss, and a switch each for prediction, reconciliation and interpolation.
+- A ring where the server has each dot, next to the dot that the client draws.
+- `reconcile()` and `interpolate_remote()`, both written by Ludo against failing tests.
+
+**Read these, in this order**
+
+1. `lab/netcode/lab.cpp:14`: one tick, both sides. The order of the five calls is the order in the game.
+2. `lab/netcode/server.cpp:23`: what the server does when an input is missing. Most of what goes wrong under loss starts here.
+3. `lab/netcode/client.cpp:52`: a snapshot arrives. Notice that a late one is kept for the remote dot, but ignored for the own one.
+4. `lab/netcode/reconcile.cpp:5`: start from the server's answer, and replay only what it has not used.
+5. `lab/netcode/client.cpp:71`: the remote dot's own clock, which is what makes interpolation smooth.
+
+**Decisions**
+
+- 24: the lab uses the game's link, but its own dots, messages and window.
+- 25: the remote dot is shown a fixed 100 ms behind the newest snapshot, on its own clock.
+
+**Weak spots**
+
+- With reconciliation on, loss still makes the own dot jump. At 20% loss, while holding a key, it is moved on 29% of the ticks, mostly by one step (0.13 m). The server guesses a missing input but does not count it as used, so the client replays it as well. M2 has to decide how the server treats missing inputs.
+- Each input is sent once. Sending the last few together, as planned for M2, was not tried here.
+- Corrections are shown at once. Hiding small ones, also planned for M2, was not tried either.
+- The 100 ms delay is fixed. It is more than a good link needs, and too little at the far end of the sliders, where the remote dot stalls now and then.
+- The dots have no glide and never touch each other. Replaying a ship means replaying `sim::step`, and a collision with another ship cannot be predicted this easily.
+- The window, sliders and switches have no tests. They were checked by eye.
+- None of this code goes into M2. It is written again there, for ships.
+
+**Try it by hand**
+
+Show on the screen how far reconciliation last moved your dot, in metres. M2's debug panel needs the same number. It has to travel from `receive_snapshots` to `draw_lab.cpp`; write a test for it first. When it works, it stays at 0.00 without loss or jitter, whatever you press. At 20% loss, holding a key makes it flicker, mostly between 0.00 and 0.13.
+
 ### M1: Flight (2026-12-28)
 
 **Run it**
