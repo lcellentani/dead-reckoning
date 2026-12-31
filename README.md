@@ -13,6 +13,8 @@ You need Git, CMake 3.28 or newer, Ninja and LLVM/clang. On Windows, also the Vi
 | Build and test the headless parts on Linux | `cmake --workflow --preset linux` |
 | The Linux build with sanitizers | `cmake --workflow --preset linux-asan`, then `linux-tsan` |
 | Play | `build\windows\dead_reckoning.exe` |
+| Start a server for playing over a network | `build\windows\dead_reckoning_server.exe`, or `build/linux/dead_reckoning_server` in WSL2 |
+| Play on a server | `build\windows\dead_reckoning.exe --connect <address>`. For a server in WSL2, `wsl hostname -I` tells the address |
 | Step through the game or a module's tests in Zed | `debugger: start` from the command palette, then pick an entry. They are in `.zed/debug.json` |
 | Look for holes in the level (also one of the tests) | `build\windows\dead_reckoning.exe --check-holes` |
 | Play with the netcode lab | `build\windows\netcode_lab.exe` |

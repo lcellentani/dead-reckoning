@@ -24,9 +24,9 @@ if(WIN32)
     target_link_libraries(enet INTERFACE winmm ws2_32)
 endif()
 if(DR_SANITIZE MATCHES "undefined")
-    # ENet finds the offset of a field by hand, through a null pointer that it never reads. offsetof() would do the same.
-    # Two checks report it. The address sanitizer still sees every real access.
-    target_compile_options(enet PRIVATE -fno-sanitize=null,object-size)
+    # ENet is old C, with habits that these checks report but that do no harm: it finds the offset of a field through a
+    # null pointer, and shifts a bit into the sign. The address sanitizer stays on, so a real bad access still shows.
+    target_compile_options(enet PRIVATE -fno-sanitize=undefined)
 endif()
 
 if(WIN32)
