@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include "app/game.h"
 #include "client/client.h"
 #include "net/fake_link.h"
@@ -20,6 +22,8 @@ public:
     // Straight in the server's state. A shortcut that works only because the server is in this process. The client
     // still learns the new values from snapshots.
     void set_flight(const sim::Flight& flight) override { server_.state.flight = flight; }
+
+    [[nodiscard]] std::optional<sim::Ship> own_ship() const override { return client::own_ship(client_); }
 
     [[nodiscard]] const scene::SceneHistory& scenes() const override { return client_.scenes; }
 

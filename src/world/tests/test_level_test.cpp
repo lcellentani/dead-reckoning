@@ -12,6 +12,9 @@ using namespace dr;
 
 namespace {
 
+// The same as in `sim`, which this module does not know.
+constexpr float kShipRadius = 1.5f;
+
 // Flies nowhere: it only walks along the lap and measures the room there is.
 void check_lap_is_clear(const world::TestLevelSizes& sizes) {
     const world::Level level = world::make_test_level(sizes);
@@ -20,7 +23,7 @@ void check_lap_is_clear(const world::TestLevelSizes& sizes) {
     for (std::size_t i = 0; i + 1 < lap.size(); ++i) {
         for (int step = 0; step <= 100; ++step) {
             const glm::vec3 point = glm::mix(lap[i], lap[i + 1], static_cast<float>(step) / 100.0f);
-            blocked += world::depth_inside(level, point) < -1e-3f || world::deepest_contact(level, point, 1.0f);
+            blocked += world::depth_inside(level, point) < -1e-3f || world::deepest_contact(level, point, kShipRadius);
         }
     }
     CHECK(blocked == 0);

@@ -151,15 +151,15 @@ Ludo writes one function himself, against failing tests: the one in the server's
 
 - [ ] From afar it is interpolated: on the bad link its position and orientation change evenly from tick to tick, without stalls or jumps. At a steady speed, no tick moves or turns it more than 10% too far or too little. While it changes direction, it is drawn at most 0.1 m off the path it really flew. The lab's interpolation, measured over an hour on the bad link, never stalled and stayed within 7% and 0.05 m. That has a price, and it is not a bug: with a delay of 100 ms, as in the lab, a ship at full speed is drawn about 4 m behind where the server has it.
 - [ ] Near the player it is extrapolated instead: as it comes closer than 15 m, it moves over to where it should be by now. It does so evenly, without a jump, and from afar it is still interpolated, because fights happen at a distance and aiming needs an even picture.
-- [ ] Every ship collides as a sphere 3 m across, where M1 had 2 m, and the M1 checks still pass at that size.
-- [ ] It is drawn at most 0.5 m beyond that sphere, so 4 m from wingtip to wingtip, and shows where its nose and its top are. What sticks out is only drawn: it can dip into a wall or another ship. There is one stand-in ship, a rough fighter, not several designs.
-- [ ] Two ships that touch push each other apart, instead of overlapping or passing through. With a wall behind one of them, neither gets stuck or leaves the level. They part at 65% of the speed at which they met, within 5%, so a ship that hits a resting one head-on keeps about a sixth of its speed and the other takes the rest.
+- [x] Every ship collides as a sphere 3 m across, where M1 had 2 m, and the M1 checks still pass at that size.
+- [x] It is drawn at most 0.5 m beyond that sphere, so 4 m from wingtip to wingtip, and shows where its nose and its top are. What sticks out is only drawn: it can dip into a wall or another ship. There is one stand-in ship, a rough fighter, not several designs.
+- [x] Two ships that touch push each other apart, instead of overlapping or passing through. With a wall behind one of them, neither gets stuck or leaves the level. They part at 65% of the speed at which they met, within 5%, so a ship that hits a resting one head-on keeps about a sixth of its speed and the other takes the rest.
 - [ ] Ramming is an option, not the main way to play, but it must be believable: on the bad link, two ships that bump are drawn at most 1.3 m apart or inside each other. Ludo let a ship charge at him. Interpolated, at the 0.2 s that he would see it late, he was thrown back by a ship still 5 m away: "it feels I have a large shield around me". With 0.05 s, about 1.3 m, it was still fair, and extrapolated it was believable. That was without jitter and loss.
 
 **Tools**
 
 - [ ] A debug panel shows round trip, loss, and size of corrections, and can add fake lag live. It has the same three switches as the lab.
-- [ ] A client can fly the lap by itself. With two windows on one computer, the one without focus lets go of its controls, so the other ship would never move.
+- [x] A client can fly the lap by itself. With two windows on one computer, the one without focus lets go of its controls, so the other ship would never move.
 - [ ] A client can record a flight: its inputs and the snapshots it received. Replaying the recording without a window gives the same corrections.
 
 **Ludo judges**

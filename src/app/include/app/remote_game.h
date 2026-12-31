@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 
 #include "app/game.h"
@@ -23,6 +24,8 @@ public:
 
     // Does nothing. How ships fly is the server's business, and there is no message to ask it for something else.
     void set_flight(const sim::Flight&) override {}
+
+    [[nodiscard]] std::optional<sim::Ship> own_ship() const override { return client::own_ship(client_); }
 
     [[nodiscard]] const scene::SceneHistory& scenes() const override { return client_.scenes; }
 

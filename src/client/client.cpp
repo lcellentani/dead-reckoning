@@ -39,6 +39,14 @@ scene::Scene write_waiting_scene(const Session& session, const world::Level& lev
 
 }  // namespace
 
+std::optional<sim::Ship> own_ship(const Client& client) {
+    const std::optional<net::Snapshot>& snapshot = client.session.snapshot;
+    if (!snapshot) {
+        return std::nullopt;
+    }
+    return snapshot->state.ships[static_cast<std::size_t>(snapshot->own_ship)];
+}
+
 void send_tick(Client& client, const sim::Input& input, net::Link& link) {
     send_input(client.session, input, link);
 }
@@ -53,11 +61,11 @@ void receive_tick(Client& client, const sim::Input& input, const PlayerSettings&
         scene::push(client.scenes, write_waiting_scene(client.session, client.level));
         return;
     }
-    const sim::Ship& own_ship = snapshot->state.ships[static_cast<std::size_t>(snapshot->own_ship)];
-    update(client.meter, input, own_ship, snapshot->state);
+    const sim::Ship ship = own_ship(client).value();
+    update(client.meter, input, ship, snapshot->state);
 
     scene::Scene scene = write_scene(*snapshot);
-    scene.hud = write_hud(own_ship, snapshot->state.flight, client.meter, settings, client.level);
+    scene.hud = write_hud(ship, snapshot->state.flight, client.meter, settings, client.level);
     for (const Notice& notice : client.notices) {
         scene.hud.message += notice.text + "\n";
     }

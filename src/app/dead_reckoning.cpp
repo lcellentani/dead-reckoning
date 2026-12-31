@@ -5,6 +5,8 @@
 //                                           ":" and a port behind it if the server is not on the usual one
 //   dead_reckoning --screenshot <out.png>   fly the scripted input, save a picture of where it ends, and exit. Also
 //                                           works together with --connect
+//   dead_reckoning --fly-lap                fly the lap by itself, over and over, without a player. For having another
+//                                           ship around: works together with --connect and --screenshot
 //   dead_reckoning --check-holes            look around in every cell of the level, and fail if there is a hole
 
 #include <charconv>
@@ -24,6 +26,7 @@
 #include "app/local_game.h"
 #include "app/remote_game.h"
 #include "client/device_input.h"
+#include "client/lap_pilot.h"
 #include "client/scripted_input.h"
 #include "client/tick_clock.h"
 #include "client/window.h"
@@ -42,6 +45,7 @@ struct Arguments {
     std::uint16_t port = net::kDefaultPort;
     // Empty: a player at the controls.
     std::string screenshot_path;
+    bool fly_lap = false;
     bool check_holes = false;
 };
 
@@ -51,6 +55,8 @@ std::optional<Arguments> read_arguments(int argc, char** argv) {
         const std::string_view name = argv[i];
         if (name == "--check-holes") {
             arguments.check_holes = true;
+        } else if (name == "--fly-lap") {
+            arguments.fly_lap = true;
         } else if (name == "--screenshot" && i + 1 < argc) {
             arguments.screenshot_path = argv[++i];
         } else if (name == "--connect" && i + 1 < argc) {
@@ -78,7 +84,16 @@ std::unique_ptr<app::Game> start_game(const Arguments& arguments, const world::L
     return std::make_unique<app::RemoteGame>(level, arguments.address, arguments.port);
 }
 
-void play(client::Window& window, render::Renderer& renderer, app::Game& game) {
+// The points of the lap to fly by itself, or none if a player flies.
+using Lap = std::vector<glm::vec3>;
+
+// Without a game there is no ship to steer yet, and the input does not matter.
+sim::Input fly_lap(const app::Game& game, const Lap& lap) {
+    const std::optional<sim::Ship> ship = game.own_ship();
+    return ship ? client::fly_lap(*ship, lap) : sim::Input{};
+}
+
+void play(client::Window& window, render::Renderer& renderer, app::Game& game, const Lap& lap) {
     client::DeviceInput devices;
     client::KeyTurn key_turn;
     client::PlayerSettings settings;
@@ -110,7 +125,7 @@ void play(client::Window& window, render::Renderer& renderer, app::Game& game) {
             const glm::vec2 mouse_counts = i == 0 ? motion.first : motion.others;
             const client::ControlsTick controls = client::make_input(key_turn, devices.keys, mouse_counts, settings);
             key_turn = controls.key_turn;
-            game.tick(controls.input, settings);
+            game.tick(lap.empty() ? controls.input : fly_lap(game, lap), settings);
         }
         // There is nothing to show until the first tick.
         if (game.scenes().latest) {
@@ -121,7 +136,7 @@ void play(client::Window& window, render::Renderer& renderer, app::Game& game) {
 
 // One frame per tick, so the result does not depend on how fast this computer is. No faster than 60 ticks a second,
 // because a server in another process keeps to the clock.
-void fly_script(render::Renderer& renderer, app::Game& game, const std::string& screenshot_path) {
+void fly_script(render::Renderer& renderer, app::Game& game, const Lap& lap, const std::string& screenshot_path) {
     constexpr int kScriptTicks = 2 * sim::kTicksPerSecond;
     constexpr float kLatestScene = 1.0f;
 
@@ -129,7 +144,7 @@ void fly_script(render::Renderer& renderer, app::Game& game, const std::string& 
     for (int tick = 0; tick < kScriptTicks; ++tick) {
         std::this_thread::sleep_until(start + tick * std::chrono::duration<double>(sim::kTickSeconds));
         renderer.wait_for_frame();
-        game.tick(client::scripted_input(tick), {.velocity_marker = true});
+        game.tick(lap.empty() ? client::scripted_input(tick) : fly_lap(game, lap), {.velocity_marker = true});
         renderer.draw_frame(game.scenes(), kLatestScene);
     }
     renderer.save_screenshot(game.scenes(), kLatestScene, screenshot_path);
@@ -168,8 +183,10 @@ bool check_holes(render::Renderer& renderer, const world::Level& level) {
 int main(int argc, char** argv) {
     const std::optional<Arguments> arguments = read_arguments(argc, argv);
     if (!arguments) {
-        std::fputs("usage: dead_reckoning [--connect <address>[:<port>]] [--screenshot <file.png>] | --check-holes\n",
-                   stderr);
+        std::fputs(
+            "usage: dead_reckoning [--connect <address>[:<port>]] [--fly-lap] [--screenshot <file.png>] | "
+            "--check-holes\n",
+            stderr);
         return 2;
     }
     const bool scripted = !arguments->screenshot_path.empty();
@@ -181,10 +198,11 @@ int main(int argc, char** argv) {
             return check_holes(renderer, level) ? 0 : 1;
         }
         const std::unique_ptr<app::Game> game = start_game(*arguments, level);
+        const Lap lap = arguments->fly_lap ? world::test_level_lap() : Lap{};
         if (scripted) {
-            fly_script(renderer, *game, arguments->screenshot_path);
+            fly_script(renderer, *game, lap, arguments->screenshot_path);
         } else {
-            play(window, renderer, *game);
+            play(window, renderer, *game, lap);
         }
     } catch (const std::exception& error) {
         std::fprintf(stderr, "dead_reckoning: %s\n", error.what());

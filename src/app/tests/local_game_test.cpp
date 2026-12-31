@@ -4,10 +4,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <functional>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
+#include <optional>
+#include <vector>
 
+#include "client/lap_pilot.h"
 #include "client/scripted_input.h"
 #include "client/tick_clock.h"
 #include "scene/scene_history.h"
@@ -63,6 +67,21 @@ TEST_CASE("on a bad network the camera still gets there, and never jumps backwar
     // Five seconds at 29 m/s, less the 11.6 m that the launch costs, give or take a few ticks lost on the way.
     CHECK(start - previous > 130.0f);
     CHECK(start - previous < 138.0f);
+}
+
+TEST_CASE("on a bad network the lap pilot still flies the lap") {
+    const std::vector<glm::vec3> lap = world::test_level_lap();
+    app::LocalGame game(world::make_test_level(),
+                        {.latency_seconds = 0.05, .jitter_seconds = 0.02, .loss = 0.05, .seed = 7});
+    // Without the first point, because the ship starts next to it.
+    std::size_t next = 1;
+    int ticks = 0;
+    while (next < lap.size()) {
+        const std::optional<sim::Ship> ship = game.own_ship();
+        game.tick(ship ? client::fly_lap(*ship, lap) : sim::Input{});
+        next += ship && glm::distance(ship->position, lap[next]) < 5.0f;
+        REQUIRE(++ticks < 30 * sim::kTicksPerSecond);
+    }
 }
 
 TEST_CASE("the same script gives the same flight every time") {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <vector>
 
 #include "client/flight_meter.h"
@@ -8,6 +9,7 @@
 #include "client/session.h"
 #include "net/link.h"
 #include "scene/scene_history.h"
+#include "sim/game_state.h"
 #include "sim/input.h"
 #include "world/level.h"
 
@@ -21,7 +23,7 @@
 // Only window.h and device_input.h need a screen. The rest also builds on Linux, so it can be tested there.
 //
 // Start reading here, then client.cpp. From there: session.h, write_scene.h and write_hud.h. Keys and mouse become an
-// input in controls.h.
+// input in controls.h. Without a player, lap_pilot.h makes the input.
 
 namespace dr::client {
 
@@ -34,6 +36,9 @@ struct Client {
     // What to draw. Empty until the first tick.
     scene::SceneHistory scenes;
 };
+
+// The player's own ship in the newest snapshot. Nothing while the client is not in a game.
+[[nodiscard]] std::optional<sim::Ship> own_ship(const Client& client);
 
 // One tick has two halves. In between, a server in the same process can answer, and a link without latency then shows
 // the result of an input in the same tick.

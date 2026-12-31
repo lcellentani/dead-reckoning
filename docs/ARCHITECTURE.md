@@ -18,7 +18,7 @@ Not built yet: prediction, reconciliation, interpolation and extrapolation (M2).
 | `server` | The authoritative sim, the level it runs in, who is playing (joining, leaving, going silent), snapshots | Rendering |
 | `scene` | The `Scene` struct, the last two `Scene`s, blending them | `sim`, network, GPU |
 | `render` | GPU resources, drawing the level, a blended `Scene` and its `Hud` | `sim`, network, where a `Scene` comes from |
-| `client` | Window, input, player settings, writing the `Scene` and its `Hud`. M2: prediction, interpolation | Server internals |
+| `client` | Window, input, the lap pilot, player settings, writing the `Scene` and its `Hud`. M2: prediction, interpolation | Server internals |
 | `app` | The `main()` functions: which modules a program starts, and how they are linked up | Nothing, but it holds no game logic |
 
 ## Dependency rule
@@ -100,6 +100,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | How do I see the cells while flying? | Press C. `src/render/cell_view.cpp` makes that picture |
 | Which key does what? | The two tables in `src/client/device_input.cpp` |
 | How do keys and the mouse become an input? | `src/client/controls.cpp` |
+| How does a ship fly the lap without a player? | `src/client/lap_pilot.cpp`, started with `--fly-lap`. The lap itself is `test_level_lap` in `src/world/test_level.cpp` |
 | What does a ship look like? | `src/render/ship_mesh.cpp` |
 | Who draws the text, crosshair and velocity marker? | `src/client/write_hud.cpp` decides what, `src/render/hud_painter.cpp` draws it |
 | Which numbers do I change to tune the feel? | `Flight` in `src/sim/include/sim/game_state.h`; the constants in `src/sim/include/sim/flight.h` and `wall_hit.h`; the mouse in `src/client/include/client/player_settings.h` |
@@ -121,6 +122,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | Glide | What a ship does between letting go of thrust and stopping. |
 | Contact | Where a sphere overlaps a wall, and how far. |
 | Bump | Two ships that touch and push each other apart. |
+| Lap | The closed path around the test level. The lap pilot flies it when there is no player. |
 | Spawn spot | A place where a player can start. |
 | Tick | One fixed simulation step, 1/60 s. |
 | Input | One player's controls for one tick. |
