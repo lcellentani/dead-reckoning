@@ -199,3 +199,11 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Not in it:** `client`, `scene`, `render` and `app`. The server cannot tell how a client is made, so a change of colour does not need a new server.
 - **Gave up:** any change to those four modules needs both programs built again, even a comment.
 - **Change if:** players keep different versions for long, so that some of them should still be able to play together.
+
+## 29. Two ships bump after both have moved, and walls have the last word
+
+- **Choice:** once per tick, ships that overlap are each pushed back by half, and then off the walls. This repeats until nothing overlaps, at most 12 times. All ships weigh the same.
+- **Why:** it is the same "move, then push out" as for walls (decision 18). At full speed two ships close in by 1 m per tick, much less than the 3 m between their middles when they touch, so they cannot pass through each other.
+- **Order matters:** the walls come right after each push, so a ship squeezed against a wall stays inside, and the ship that pushes gives way.
+- **Gave up:** the exact moment of touching. When two ships brush past each other, the angle at which they part depends a little on where the tick ended.
+- **Change if:** glancing bumps feel random, or ships get different weights.

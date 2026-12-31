@@ -2,6 +2,7 @@
 
 #include <cstddef>
 
+#include "sim/bump.h"
 #include "sim/flight.h"
 #include "sim/wall_hit.h"
 
@@ -19,6 +20,7 @@ GameState step(const GameState& state, const ShipInputs& inputs, const world::Le
         ship = thrust_ship(ship, inputs[i], next.flight);
         ship = move_ship(ship, level);
     }
+    next.ships = bump_ships(next.ships, level);
     return next;
 }
 

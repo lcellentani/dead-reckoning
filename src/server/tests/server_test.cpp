@@ -16,9 +16,11 @@ using namespace dr;
 
 namespace {
 
-// A server with a link for each player. Its level has no cells, which is empty space.
+// A server with a link for each player. Its level has no cells, which is empty space, and the players start too far
+// apart to bump.
 struct Game {
     explicit Game(int link_count) {
+        server.level.spawn_spots = {{.position = {0.0f, 0.0f, 0.0f}}, {.position = {0.0f, 0.0f, 1000.0f}}};
         for (int i = 0; i < link_count; ++i) {
             server::add_link(server, links.emplace_back(net::FakeLinkSettings{}).server_end());
         }

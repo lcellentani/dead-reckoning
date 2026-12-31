@@ -13,7 +13,7 @@ Not built yet: prediction, reconciliation, interpolation and extrapolation (M2).
 | Module | Owns | Does not know about |
 | --- | --- | --- |
 | `world` | Level geometry as cells and portals, building it, finding the walls something touches | Ships, players, network |
-| `sim` | Game state and rules: flight, hitting walls. M3: weapons, damage, score | Network, rendering, wall-clock time |
+| `sim` | Game state and rules: flight, hitting walls, bumps between ships. M3: weapons, damage, score | Network, rendering, wall-clock time |
 | `net` | Messages, serialization, transport, the fake test link | Rendering, input devices |
 | `server` | The authoritative sim, the level it runs in, who is playing (joining, leaving, going silent), snapshots | Rendering |
 | `scene` | The `Scene` struct, the last two `Scene`s, blending them | `sim`, network, GPU |
@@ -64,7 +64,7 @@ Steps in *italics* arrive in M2.
 1. `client` turns held keys and this tick's share of the mouse motion into an `Input`, stamped with a tick number.
 2. *`client` applies it to its own ship now (prediction) and keeps it in a history.*
 3. `client` sends it over the link. *It sends the last few, so one lost packet does no harm.*
-4. `server` runs `sim::step` (turn, thrust, move, and off the walls) with the newest input it has from each player, using the previous one again if none arrived. *How early inputs must arrive, and what happens to late ones, is to be decided before M2.*
+4. `server` runs `sim::step` (turn, thrust, move and off the walls, then bumps between ships) with the newest input it has from each player, using the previous one again if none arrived. *How early inputs must arrive, and what happens to late ones, is to be decided before M2.*
 5. `server` sends each player a `Snapshot`: the state, which ship is theirs, and how players who are gone went. *Also the last input it processed from every player.*
 6. *`client` rewinds its ship to the snapshot, replays the inputs the server has not seen yet, and hides any small jump.*
 7. `client` places every ship where the newest snapshot has it. *It places other ships slightly in the past, interpolated between two snapshots, and moves them over to an extrapolated place as they come near.*
@@ -86,6 +86,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | Where do players start? | `corner_spots` in `src/world/test_level.cpp`. `src/sim/spawn.cpp` picks one |
 | How does the ship fly? | `src/sim/flight.cpp` |
 | How does a ship collide with a wall? | `move_ship` in `src/sim/wall_hit.cpp`, then `deepest_contact` in `src/world/collision.cpp` |
+| What happens when two ships touch? | `bump_ships` in `src/sim/bump.cpp` |
 | What happens when I fire? | Not yet (M3) |
 | What is in a packet? | `src/net/include/net/messages.h` |
 | How do latency, jitter and loss work? | `src/net/fake_link.cpp` |
@@ -118,6 +119,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | Flight | The values that say how ships fly: top speed and drag. Part of the state. |
 | Glide | What a ship does between letting go of thrust and stopping. |
 | Contact | Where a sphere overlaps a wall, and how far. |
+| Bump | Two ships that touch and push each other apart. |
 | Spawn spot | A place where a player can start. |
 | Tick | One fixed simulation step, 1/60 s. |
 | Input | One player's controls for one tick. |
