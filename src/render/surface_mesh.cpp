@@ -37,33 +37,4 @@ std::vector<SurfaceVertex> make_level_mesh(const world::Level& level) {
     return vertices;
 }
 
-std::vector<SurfaceVertex> make_ship_mesh() {
-    constexpr float kHalf = 0.5f;
-    constexpr glm::vec3 kGrey{0.5f, 0.5f, 0.5f};
-    constexpr glm::vec3 kRed{0.8f, 0.1f, 0.1f};
-
-    // Each side is given by its outward direction and the direction of its first edge.
-    struct Side {
-        glm::vec3 out;
-        glm::vec3 right;
-        glm::vec3 color;
-    };
-
-    constexpr Side kSides[] = {
-        {{0.0f, 0.0f, -1.0f}, {-1.0f, 0.0f, 0.0f}, kRed}, {{0.0f, 0.0f, 1.0f}, {1.0f, 0.0f, 0.0f}, kGrey},
-        {{1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}, kGrey}, {{-1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}, kGrey},
-        {{0.0f, 1.0f, 0.0f}, {1.0f, 0.0f, 0.0f}, kGrey},  {{0.0f, -1.0f, 0.0f}, {-1.0f, 0.0f, 0.0f}, kGrey},
-    };
-
-    std::vector<SurfaceVertex> vertices;
-    for (const Side& side : kSides) {
-        const glm::vec3 up = glm::cross(side.out, side.right);
-        append_face(vertices,
-                    world::make_face({kHalf * (side.out - side.right - up), kHalf * (side.out + side.right - up),
-                                      kHalf * (side.out + side.right + up), kHalf * (side.out - side.right + up)},
-                                     side.color));
-    }
-    return vertices;
-}
-
 }  // namespace dr::render

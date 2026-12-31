@@ -17,6 +17,7 @@
 #include "hud_painter.h"
 #include "shaders/surface_pixel_shader.h"
 #include "shaders/surface_vertex_shader.h"
+#include "ship_mesh.h"
 #include "surface_mesh.h"
 
 namespace dr::render {

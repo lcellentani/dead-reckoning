@@ -13,7 +13,7 @@ struct SurfaceVertex {
     glm::vec3 position;
     glm::vec3 normal;
     glm::vec3 color;
-    // Metres across the face, for the 1 m grid.
+    // Metres across the face. A line is drawn at every whole number.
     glm::vec2 grid;
 };
 
@@ -23,8 +23,5 @@ void append_face(std::vector<SurfaceVertex>& vertices, const world::Face& face);
 // Three vertices per triangle, counter-clockwise from the side you can see. No index buffer: there is little to save,
 // because corners that share a position differ in normal and colour.
 std::vector<SurfaceVertex> make_level_mesh(const world::Level& level);
-
-// A stand-in for a real ship model: a 1 m box, red at the nose and grey elsewhere.
-std::vector<SurfaceVertex> make_ship_mesh();
 
 }  // namespace dr::render
