@@ -32,8 +32,26 @@ void check_lap_is_clear(const world::TestLevelSizes& sizes) {
 TEST_CASE("the test level is closed, and a ship fits through a whole lap") {
     const world::Level level = world::make_test_level();
     test::check_level_is_closed(level);
-    CHECK(world::depth_inside(level, level.spawn_position) > 1.0f);
     check_lap_is_clear({});
+}
+
+TEST_CASE("eight players can start in the small room, clear of the walls, apart, and in sight of each other") {
+    const world::Level level = world::make_test_level();
+    REQUIRE(level.spawn_spots.size() == 8);
+    const int small_room = world::cell_at(level, {});
+    for (const world::SpawnSpot& spot : level.spawn_spots) {
+        // A cell is convex, so nothing stands between two points in the same one.
+        CHECK(world::cell_at(level, spot.position) == small_room);
+        CHECK(world::depth_inside(level, spot.position) > 2.0f);
+
+        const glm::vec3 nose = spot.orientation * glm::vec3{0.0f, 0.0f, -1.0f};
+        const glm::vec3 to_middle{-spot.position.x, 0.0f, -spot.position.z};
+        CHECK(glm::dot(nose, glm::normalize(to_middle)) > 0.999f);
+
+        for (const world::SpawnSpot& other : level.spawn_spots) {
+            CHECK((&spot == &other || glm::distance(spot.position, other.position) > 6.0f));
+        }
+    }
 }
 
 TEST_CASE("changing any size still gives a closed level") {

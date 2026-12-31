@@ -44,6 +44,8 @@ struct TestLevelSizes {
 //         |        \           -Z
 //         |         |           |
 //       small     large        +-- +X
+//
+// Players start in the small room. It has a spot in each of its eight corners, and all of them look towards the middle.
 Level make_test_level(const TestLevelSizes& sizes = {});
 
 // Points along one lap, starting and ending in the small room. The straight line from each to the next is clear.

@@ -74,6 +74,23 @@ std::vector<Quad> curve_rings(const TestLevelSizes& s, const Layout& layout) {
     return rings;
 }
 
+// One in each corner of the room, with the nose level and turned to the middle.
+std::vector<SpawnSpot> corner_spots(const glm::vec3& room) {
+    // Keeps the hull off the walls, and leaves space to turn around.
+    constexpr float kFromWalls = 2.5f;
+    const glm::vec3 corner = 0.5f * room - kFromWalls;
+    std::vector<SpawnSpot> spots;
+    for (const float z : {corner.z, -corner.z}) {
+        for (const float y : {-corner.y, corner.y}) {
+            for (const float x : {-corner.x, corner.x}) {
+                // The nose is -Z before the turn, so without one it looks at the middle from (0, y, +z).
+                spots.push_back({.position = {x, y, z}, .orientation = glm::angleAxis(std::atan2(x, z), kY)});
+            }
+        }
+    }
+    return spots;
+}
+
 }  // namespace
 
 Level make_test_level(const TestLevelSizes& s) {
@@ -122,6 +139,7 @@ Level make_test_level(const TestLevelSizes& s) {
              std::array{level_leg.back(), rising_leg.front()}, {.walls = kTunnelColor, .obstacles = {}});
     add_tunnel(level.cells, rising_leg, kTunnelColor);
     connect_portals(level.cells);
+    level.spawn_spots = corner_spots(s.small_room);
     return level;
 }
 

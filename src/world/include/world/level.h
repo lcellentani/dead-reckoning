@@ -1,5 +1,6 @@
 #pragma once
 
+#include <glm/gtc/quaternion.hpp>
 #include <glm/vec3.hpp>
 #include <vector>
 
@@ -33,9 +34,17 @@ struct Cell {
 // A point inside the cell, near its middle.
 glm::vec3 middle_of(const Cell& cell);
 
+// Where a player can start.
+struct SpawnSpot {
+    glm::vec3 position{0.0f};
+    // From the ship's space to world space. Unit length.
+    glm::quat orientation{1.0f, 0.0f, 0.0f, 0.0f};
+};
+
 struct Level {
     std::vector<Cell> cells;
-    glm::vec3 spawn_position{0.0f};
+    // At least one. A level that names none starts everyone at the origin, which is enough for empty space.
+    std::vector<SpawnSpot> spawn_spots{SpawnSpot{}};
 };
 
 }  // namespace dr::world

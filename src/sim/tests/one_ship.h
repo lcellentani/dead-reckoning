@@ -6,7 +6,7 @@
 
 namespace dr::test {
 
-// Ship 0 at the level's spawn point, at rest.
+// Ship 0 at the level's first spawn spot, at rest.
 inline sim::GameState one_ship(const world::Level& level = {}) {
     sim::GameState state;
     sim::spawn_ship(state, level);

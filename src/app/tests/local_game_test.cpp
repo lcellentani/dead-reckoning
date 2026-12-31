@@ -30,7 +30,7 @@ TEST_CASE("with no latency, an input is visible in the Scene of the same tick") 
     const world::Level level = world::make_test_level();
     app::LocalGame game(level, {});
     game.tick(kForward);
-    CHECK(latest_camera(game).z < level.spawn_position.z);
+    CHECK(latest_camera(game) != level.spawn_spots.front().position);
 }
 
 TEST_CASE("with latency, an input becomes visible one round trip later") {
@@ -39,7 +39,7 @@ TEST_CASE("with latency, an input becomes visible one round trip later") {
     // sees the result on the third tick after that.
     app::LocalGame game(level, {.latency_seconds = 2.5 * sim::kTickSeconds});
     int ticks_until_visible = 0;
-    while (!game.scenes().latest || latest_camera(game) == level.spawn_position) {
+    while (!game.scenes().latest || latest_camera(game) == level.spawn_spots.front().position) {
         game.tick(kForward);
         ++ticks_until_visible;
         REQUIRE(ticks_until_visible < 100);
