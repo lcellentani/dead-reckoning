@@ -3,3 +3,5 @@ build/
 compile_commands.json
 .claude/settings.local.json
 CLAUDE.local.md
+# Reference pictures by other people, for ideas only.
+/screenshots/
