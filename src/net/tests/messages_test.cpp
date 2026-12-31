@@ -31,7 +31,7 @@ T poisoned() {
 
 }  // namespace
 
-// If one of these two fails, a field was added but is not written or not read in messages.cpp. If it is left out on
+// If one of these fails, a field was added but is not written or not read in messages.cpp. If it is left out on
 // purpose, set it to its default in `sent` here, and say why.
 TEST_CASE("every field of an input is sent") {
     const auto sent = poisoned<sim::Input>();
@@ -47,6 +47,38 @@ TEST_CASE("every field of a snapshot is sent") {
     const auto received = net::read_snapshot(net::write_snapshot(sent));
     REQUIRE(received.has_value());
     CHECK((*received == sent));
+}
+
+TEST_CASE("every field of the messages for joining and leaving is sent") {
+    const auto join = poisoned<net::Join>();
+    CHECK((net::read_join(net::write_join(join)) == join));
+    const auto refusal = poisoned<net::Refusal>();
+    CHECK((net::read_refusal(net::write_refusal(refusal)) == refusal));
+    const auto leave = poisoned<net::Leave>();
+    CHECK((net::read_leave(net::write_leave(leave)) == leave));
+}
+
+// Written out byte by byte, because this must stay the same in every version there will ever be. If it fails, change
+// messages.cpp back and not the test.
+TEST_CASE("versions that do not match can still tell each other so") {
+    const net::Packet join = net::write_join({.id = 0x05060708, .version = 0x01020304});
+    const net::Packet join_expected{std::byte{3}, std::byte{4}, std::byte{3}, std::byte{2}, std::byte{1},
+                                    std::byte{8}, std::byte{7}, std::byte{6}, std::byte{5}};
+    CHECK(join == join_expected);
+    const net::Packet refusal =
+        net::write_refusal({.reason = net::Refusal::Reason::DifferentVersion, .server_version = 0x01020304});
+    const net::Packet refusal_expected{std::byte{4}, std::byte{1}, std::byte{4},
+                                       std::byte{3}, std::byte{2}, std::byte{1}};
+    CHECK(refusal == refusal_expected);
+
+    net::Packet longer = join;
+    longer.push_back(std::byte{0});
+    REQUIRE(net::read_join(longer).has_value());
+    CHECK(net::read_join(longer)->version == 0x01020304);
+
+    net::Packet damaged = net::write_join({.id = 1});
+    damaged.push_back(std::byte{0});
+    CHECK_FALSE(net::read_join(damaged).has_value());
 }
 
 TEST_CASE("an input survives the trip") {

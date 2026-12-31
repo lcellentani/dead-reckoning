@@ -13,6 +13,11 @@ namespace {
 enum class MessageType : std::uint8_t {
     Input = 1,
     Snapshot = 2,
+    // These two must keep their numbers, and what is in them must keep its place, or versions that do not match cannot
+    // even tell each other so.
+    Join = 3,
+    Refusal = 4,
+    Leave = 5,
 };
 
 void write_type(Packet& packet, MessageType type) {
@@ -78,7 +83,7 @@ std::optional<sim::Input> read_input(const Packet& packet) {
 Packet write_snapshot(const Snapshot& snapshot) {
     Packet packet;
     write_type(packet, MessageType::Snapshot);
-    const auto& [state, own_ship] = snapshot;
+    const auto& [state, own_ship, departures] = snapshot;
     const auto& [tick, flight, ships] = state;
     write_u32(packet, tick);
     write_flight(packet, flight);
@@ -97,6 +102,9 @@ Packet write_snapshot(const Snapshot& snapshot) {
         }
         ++index;
     }
+    for (const Departure departure : departures) {
+        write_u8(packet, static_cast<std::uint8_t>(departure));
+    }
     return packet;
 }
 
@@ -104,7 +112,7 @@ std::optional<Snapshot> read_snapshot(const Packet& packet) {
     ByteReader reader{.remaining = packet};
     expect_type(reader, MessageType::Snapshot);
     Snapshot snapshot;
-    auto& [state, own_ship] = snapshot;
+    auto& [state, own_ship, departures] = snapshot;
     auto& [tick, flight, ships] = state;
     tick = read_u32(reader);
     flight = read_flight(reader);
@@ -122,10 +130,83 @@ std::optional<Snapshot> read_snapshot(const Packet& packet) {
         velocity = read_vec3(reader);
         orientation = read_quat(reader);
     }
+    for (Departure& departure : departures) {
+        const std::uint8_t value = read_u8(reader);
+        if (value > static_cast<std::uint8_t>(Departure::LostConnection)) {
+            return std::nullopt;
+        }
+        departure = static_cast<Departure>(value);
+    }
     if (!read_whole_packet(reader) || own_ship >= sim::kMaxShips) {
         return std::nullopt;
     }
     return snapshot;
+}
+
+Packet write_join(const Join& join) {
+    Packet packet;
+    write_type(packet, MessageType::Join);
+    const auto& [id, version] = join;
+    write_u32(packet, version);
+    write_u32(packet, id);
+    return packet;
+}
+
+std::optional<Join> read_join(const Packet& packet) {
+    ByteReader reader{.remaining = packet};
+    expect_type(reader, MessageType::Join);
+    Join join;
+    auto& [id, version] = join;
+    version = read_u32(reader);
+    id = read_u32(reader);
+    // Another version may send more than we know of. It must still get its answer.
+    if (!reader.ok || (version == game_version() && !reader.remaining.empty())) {
+        return std::nullopt;
+    }
+    return join;
+}
+
+Packet write_refusal(const Refusal& refusal) {
+    Packet packet;
+    write_type(packet, MessageType::Refusal);
+    const auto& [reason, server_version] = refusal;
+    write_u8(packet, static_cast<std::uint8_t>(reason));
+    write_u32(packet, server_version);
+    return packet;
+}
+
+std::optional<Refusal> read_refusal(const Packet& packet) {
+    ByteReader reader{.remaining = packet};
+    expect_type(reader, MessageType::Refusal);
+    Refusal refusal;
+    auto& [reason, server_version] = refusal;
+    const std::uint8_t reason_value = read_u8(reader);
+    server_version = read_u32(reader);
+    if (!read_whole_packet(reader) || reason_value > static_cast<std::uint8_t>(Refusal::Reason::DifferentVersion)) {
+        return std::nullopt;
+    }
+    reason = static_cast<Refusal::Reason>(reason_value);
+    return refusal;
+}
+
+Packet write_leave(const Leave& leave) {
+    Packet packet;
+    write_type(packet, MessageType::Leave);
+    const auto& [join_id] = leave;
+    write_u32(packet, join_id);
+    return packet;
+}
+
+std::optional<Leave> read_leave(const Packet& packet) {
+    ByteReader reader{.remaining = packet};
+    expect_type(reader, MessageType::Leave);
+    Leave leave;
+    auto& [join_id] = leave;
+    join_id = read_u32(reader);
+    if (!read_whole_packet(reader)) {
+        return std::nullopt;
+    }
+    return leave;
 }
 
 }  // namespace dr::net
