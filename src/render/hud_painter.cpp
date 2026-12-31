@@ -3,6 +3,8 @@
 #include <imgui.h>
 #include <imgui_impl_sdlgpu3.h>
 
+#include <string>
+
 #include "velocity_marker.h"
 
 namespace dr::render {
@@ -51,6 +53,11 @@ void draw_velocity_marker(ImDrawList& list, const MarkerPlace& marker, float opa
     list.AddTriangleFilled(tip, left, right, color);
 }
 
+void draw_text(ImDrawList& list, ImVec2 place, const std::string& text) {
+    list.AddText({place.x + 1.0f, place.y + 1.0f}, kShadow, text.c_str());
+    list.AddText(place, kWhite, text.c_str());
+}
+
 }  // namespace
 
 HudPainter::HudPainter(SDL_GPUDevice* device, SDL_GPUTextureFormat format) {
@@ -84,8 +91,9 @@ void HudPainter::draw(SDL_GPUCommandBuffer* commands, SDL_GPUTexture* color, glm
                              hud.velocity_marker_opacity);
     }
     constexpr float kMargin = 12.0f;
-    list.AddText({kMargin + 1.0f, kMargin + 1.0f}, kShadow, hud.text.c_str());
-    list.AddText({kMargin, kMargin}, kWhite, hud.text.c_str());
+    draw_text(list, {kMargin, kMargin}, hud.text);
+    const float message_width = ImGui::CalcTextSize(hud.message.c_str()).x;
+    draw_text(list, {0.5f * (size.x - message_width), 0.2f * size.y}, hud.message);
     ImGui::Render();
 
     ImDrawData* draw_data = ImGui::GetDrawData();

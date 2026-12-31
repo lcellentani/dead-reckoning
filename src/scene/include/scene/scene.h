@@ -39,6 +39,8 @@ struct Hud {
     float velocity_marker_opacity = 0.0f;
     // In the top left corner.
     std::string text;
+    // For the player to read now: in the middle, near the top.
+    std::string message{};
 };
 
 // Everything visible that can change, as it should appear at one tick.

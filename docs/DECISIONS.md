@@ -191,3 +191,11 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Two timeouts:** `server` gives up on a player after 5 s, ENet on a connection after 6 s. So `server` decides who is in the game.
 - **Gave up:** IPv6, which ENet does not know.
 - **Change if:** something must arrive for certain and cannot simply be repeated.
+
+## 28. The game version is worked out from the source code
+
+- **Choice:** the build makes a number from the contents of `world`, `sim`, `net` and `server`, without their tests. A client sends it when it joins, and the server refuses another number and tells its own.
+- **Why:** a number that somebody has to raise by hand will be forgotten, and then two programs disagree in silence. The name of a commit misses changes that are not committed yet, which is when most builds are made.
+- **Not in it:** `client`, `scene`, `render` and `app`. The server cannot tell how a client is made, so a change of colour does not need a new server.
+- **Gave up:** any change to those four modules needs both programs built again, even a comment.
+- **Change if:** players keep different versions for long, so that some of them should still be able to play together.

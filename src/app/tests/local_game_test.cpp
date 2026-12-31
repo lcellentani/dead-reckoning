@@ -49,9 +49,10 @@ TEST_CASE("with latency, an input becomes visible one round trip later") {
 
 TEST_CASE("on a bad network the camera still gets there, and never jumps backwards") {
     app::LocalGame game(world::Level{}, {.latency_seconds = 0.05, .jitter_seconds = 0.02, .loss = 0.05, .seed = 7});
-    while (!game.scenes().latest) {
+    // Until then it only shows that it is looking for the server.
+    do {
         game.tick(kForward);
-    }
+    } while (!game.scenes().latest->hud.message.empty());
     const float start = latest_camera(game).z;
     float previous = start;
     for (int i = 0; i < 300; ++i) {

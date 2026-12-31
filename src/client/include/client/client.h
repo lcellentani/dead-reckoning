@@ -1,5 +1,16 @@
 #pragma once
 
+#include <vector>
+
+#include "client/flight_meter.h"
+#include "client/notices.h"
+#include "client/player_settings.h"
+#include "client/session.h"
+#include "net/link.h"
+#include "scene/scene_history.h"
+#include "sim/input.h"
+#include "world/level.h"
+
 // client: one player's side of the game.
 //
 // Owns: the window, the input devices, the player's settings, what this player knows about the game, and turning that
@@ -9,4 +20,24 @@
 //
 // Only window.h and device_input.h need a screen. The rest also builds on Linux, so it can be tested there.
 //
-// Start reading at controls.h, then session.h, then write_scene.h and write_hud.h.
+// Start reading here, then client.cpp. From there: session.h, write_scene.h and write_hud.h. Keys and mouse become an
+// input in controls.h.
+
+namespace dr::client {
+
+struct Client {
+    // The client's own copy, because it cannot reach into the server.
+    world::Level level;
+    Session session;
+    FlightMeter meter;
+    std::vector<Notice> notices;
+    // What to draw. Empty until the first tick.
+    scene::SceneHistory scenes;
+};
+
+// One tick has two halves. In between, a server in the same process can answer, and a link without latency then shows
+// the result of an input in the same tick.
+void send_tick(Client& client, const sim::Input& input, net::Link& link);
+void receive_tick(Client& client, const sim::Input& input, const PlayerSettings& settings, net::Link& link);
+
+}  // namespace dr::client

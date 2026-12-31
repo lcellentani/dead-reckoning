@@ -7,13 +7,44 @@
 
 using namespace dr;
 
-TEST_CASE("inputs are numbered from 1") {
+TEST_CASE("inputs are numbered from 1, and a Join goes with each until the server has answered") {
+    net::FakeLink link({});
+    client::Session session{.join_id = 77};
+    for (const std::uint32_t tick : {1u, 2u}) {
+        client::send_input(session, {}, link.client_end());
+        CHECK(net::read_join(link.server_end().receive().value())->id == 77);
+        CHECK(net::read_input(link.server_end().receive().value())->tick == tick);
+    }
+    link.server_end().send(net::write_snapshot({}));
+    client::receive_snapshots(session, link.client_end());
+    client::send_input(session, {}, link.client_end());
+    CHECK(net::read_input(link.server_end().receive().value())->tick == 3);
+    CHECK_FALSE(link.server_end().receive().has_value());
+}
+
+TEST_CASE("a refused client stops asking") {
     net::FakeLink link({});
     client::Session session;
+    link.server_end().send(net::write_refusal({.reason = net::Refusal::Reason::DifferentVersion}));
+    client::receive_snapshots(session, link.client_end());
+    REQUIRE(session.refusal.has_value());
     client::send_input(session, {}, link.client_end());
-    client::send_input(session, {}, link.client_end());
-    CHECK(net::read_input(link.server_end().receive().value())->tick == 1);
-    CHECK(net::read_input(link.server_end().receive().value())->tick == 2);
+    CHECK_FALSE(link.server_end().receive().has_value());
+}
+
+TEST_CASE("after 5 s without a snapshot, a client joins again as a new player") {
+    net::FakeLink link({});
+    client::Session session{.join_id = 77, .input_tick = 1000};
+    link.server_end().send(net::write_snapshot({}));
+    for (int i = 0; i < net::kGoneAfterTicks; ++i) {
+        client::receive_snapshots(session, link.client_end());
+        CHECK(session.snapshot.has_value());
+    }
+    client::receive_snapshots(session, link.client_end());
+    CHECK_FALSE(session.snapshot.has_value());
+    CHECK(session.join_id == 78);
+    // An input from before may still be on its way, so the numbers must not start again.
+    CHECK(session.input_tick == 1000);
 }
 
 TEST_CASE("a snapshot that arrives after a newer one is ignored") {
