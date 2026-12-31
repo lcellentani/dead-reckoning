@@ -65,9 +65,9 @@ Steps in *italics* arrive in M2.
 2. *`client` applies it to its own ship now (prediction) and keeps it in a history.*
 3. `client` sends it over the link. *It sends the last few, so one lost packet does no harm.*
 4. `server` runs `sim::step` (turn, thrust, move, and off the walls) with the newest input it has from each player, using the previous one again if none arrived. *How early inputs must arrive, and what happens to late ones, is to be decided before M2.*
-5. `server` sends each player a `Snapshot`: the state, and which ship is theirs. *Also the last input it processed.*
+5. `server` sends each player a `Snapshot`: the state, and which ship is theirs. *Also the last input it processed from every player.*
 6. *`client` rewinds its ship to the snapshot, replays the inputs the server has not seen yet, and hides any small jump.*
-7. `client` places every ship where the newest snapshot has it. *It places other ships slightly in the past, interpolated between two snapshots.*
+7. `client` places every ship where the newest snapshot has it. *It places other ships slightly in the past, interpolated between two snapshots, and moves them over to an extrapolated place as they come near.*
 8. `client` writes the result into one `Scene`, with the text and marks of the `Hud`.
 
 Separately, at any frame rate, `render` draws a blend of the last two `Scene`s.
@@ -125,7 +125,8 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | Prediction | A client simulating its own ship ahead of the server. |
 | Reconciliation | Rewinding to a snapshot and replaying unprocessed inputs. |
 | Interpolation | Placing remote ships between two received snapshots. Done by `client`, once per tick. |
-| Dead reckoning | The project name. As a technique, it means guessing a remote ship's position from its last known velocity. We interpolate instead, so do not use the term for that. |
+| Extrapolation | Placing a remote ship where it should be by now, by replaying its last known input. Only near the player, from M2. |
+| Dead reckoning | The project name. As a technique, it is another word for extrapolation. Use that one. |
 
 ## Conventions
 

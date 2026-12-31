@@ -173,3 +173,12 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Why 100 ms:** with a snapshot every tick, it covers 50 ms of jitter and 20% loss without a stall. At the far end of the sliders the dot still stalls now and then.
 - **Gave up:** the remote dot is 100 ms older than it needs to be on a good link. After a change of latency, the clock takes a second or two to settle.
 - **Change if:** M2 needs less delay. Then measure the jitter and set the delay from it.
+
+## 26. In M2, another ship is interpolated from afar and extrapolated near the player
+
+- **Choice:** within 15 m between the two spheres, the ship moves over from its interpolated place to its extrapolated one, and is all the way there at 2 m. Extrapolating is a replay of `sim::step`: the newest snapshot, the player's own inputs since, and the other player's last known input. The player's own bounce comes out of the same replay.
+- **Why not only interpolation:** the player sees their own ship now and the other one about 0.2 s ago, half of it the round trip. Head-on they bounce off a ship still 5 m away. Ludo found that broken, and less interpolation delay cannot fix it.
+- **Why not only extrapolation:** a guess is wrong whenever the other player changes keys, by up to 0.55 m after 100 ms, and the ship then slips. Fights happen at a distance, where an even picture matters more.
+- **Why 15 m:** Ludo saw little difference between the distances. Nearer, the ship seems to lunge: 40 m/s at 15 m and about 50 at 10 m, for a real 28. Farther, it slips where the player may be aiming.
+- **Gave up:** snapshots must carry every player's last input. A ship that turns away at the last moment may still throw the player back, and is then corrected.
+- **Change if:** aiming in M3 suffers from it, or jitter and loss make the guess worse than the 1.3 m in the check.

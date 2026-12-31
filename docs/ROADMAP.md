@@ -118,7 +118,7 @@ M2 proves that a second ship moves, looks and collides right over a network, and
 
 Ludo drafted these checks (commit `a0a3b69`) and agreed the cuts and additions with Claude on 2026-12-30, who rewrote the list. The level stays as it was in M1, apart from where players start, so that anything that feels different comes from the network.
 
-"The bad link" is 100 ms round trip, 20 ms jitter and 5% loss. *Open* marks what must be settled before M2 starts. The size, the bump and the size of a correction come from a throwaway without a network (branch `try-ships`, not to be merged), which Ludo flew before M2 started.
+"The bad link" is 100 ms round trip, 20 ms jitter and 5% loss. *Open* marks what must be settled before M2 starts. The size, the bump, what a bump looks like and the size of a correction come from a throwaway without a network (branch `try-ships`, not to be merged), which Ludo flew before M2 started.
 
 **Connection**
 
@@ -137,10 +137,12 @@ Ludo drafted these checks (commit `a0a3b69`) and agreed the cuts and additions w
 
 **The other ship**
 
-- [ ] It is interpolated: on the bad link its position and orientation change evenly from tick to tick, without stalls or jumps. That has a price, and it is not a bug: with a delay of 100 ms, as in the lab, a ship at full speed is drawn about 4 m behind where the server has it. *Open: how even.*
+- [ ] From afar it is interpolated: on the bad link its position and orientation change evenly from tick to tick, without stalls or jumps. That has a price, and it is not a bug: with a delay of 100 ms, as in the lab, a ship at full speed is drawn about 4 m behind where the server has it. *Open: how even.*
+- [ ] Near the player it is extrapolated instead: as it comes closer than 15 m, it moves over to where it should be by now. It does so evenly, without a jump, and from afar it is still interpolated, because fights happen at a distance and aiming needs an even picture.
 - [ ] Every ship collides as a sphere 3 m across, where M1 had 2 m, and the M1 checks still pass at that size.
 - [ ] It is drawn at most 0.5 m beyond that sphere, so 4 m from wingtip to wingtip, and shows where its nose and its top are. What sticks out is only drawn: it can dip into a wall or another ship. There is one stand-in ship, a rough fighter, not several designs.
-- [ ] Two ships that touch push each other apart, instead of overlapping or passing through. With a wall behind one of them, neither gets stuck or leaves the level. They part at 65% of the speed at which they met, within 5%, so a ship that hits a resting one head-on keeps about a sixth of its speed and the other takes the rest. *Open: what it may look like on the bad link.*
+- [ ] Two ships that touch push each other apart, instead of overlapping or passing through. With a wall behind one of them, neither gets stuck or leaves the level. They part at 65% of the speed at which they met, within 5%, so a ship that hits a resting one head-on keeps about a sixth of its speed and the other takes the rest.
+- [ ] Ramming is an option, not the main way to play, but it must be believable: on the bad link, two ships that bump are drawn at most 1.3 m apart or inside each other. Ludo let a ship charge at him. Interpolated, at the 0.2 s that he would see it late, he was thrown back by a ship still 5 m away: "it feels I have a large shield around me". With 0.05 s, about 1.3 m, it was still fair, and extrapolated it was believable. That was without jitter and loss.
 
 **Tools**
 
