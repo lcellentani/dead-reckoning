@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current milestone: the netcode lab**, complete on 2026-12-30. M2 starts when Ludo says so.
+**Current milestone: M2**, started on 2026-12-31.
 
 Each milestone ends with something Ludo can run. The checks for M3 are a draft for him to rewrite when he gets there. Networking comes second because it shapes everything after it.
 
@@ -119,6 +119,14 @@ M2 proves that a second ship moves, looks and collides right over a network, and
 Ludo drafted these checks (commit `a0a3b69`) and agreed the cuts and additions with Claude on 2026-12-30, who rewrote the list. The level stays as it was in M1, apart from where players start, so that anything that feels different comes from the network.
 
 "The bad link" is 100 ms round trip, 20 ms jitter and 5% loss. *Open* marks what must be settled before M2 starts. The size, the bump, what a bump looks like and the size of a correction come from a throwaway without a network (branch `try-ships`, not to be merged), which Ludo flew before M2 started.
+
+It is built in five pieces, each one something to run:
+
+1. **The connection:** the server as its own program, UDP, joining, leaving and timing out.
+2. **The other ship, without hiding any lag:** its size, its look and the bump, and a client that flies the lap by itself.
+3. **The own ship:** the input buffer, prediction, reconciliation and hiding corrections.
+4. **The other ship under lag:** interpolated from afar, extrapolated near the player.
+5. **The tools that are still missing:** the debug panel and recording a flight.
 
 Ludo writes one function himself, against failing tests: the one in the server's input buffer that picks, each tick, which input to use for a player when some arrive late or not at all.
 
