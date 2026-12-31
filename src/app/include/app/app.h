@@ -5,4 +5,5 @@
 // Owns: main(), and which modules run together in one process.
 // Does not own: any game logic. If something here needs explaining, it belongs in another module.
 //
-// Start reading at local_game.h, then dead_reckoning.cpp.
+// Start reading at dead_reckoning.cpp, which plays a local_game.h or a remote_game.h. dedicated_server.cpp is the other
+// program.

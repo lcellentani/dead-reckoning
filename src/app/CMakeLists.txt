@@ -1,5 +1,8 @@
-target_sources(dr_app PRIVATE local_game.cpp)
-dr_module_tests(app tests/local_game_test.cpp)
+target_sources(dr_app PRIVATE local_game.cpp remote_game.cpp)
+dr_module_tests(app tests/local_game_test.cpp tests/remote_game_test.cpp)
+
+add_executable(dead_reckoning_server dedicated_server.cpp)
+target_link_libraries(dead_reckoning_server PRIVATE dr_options dr_server dr_net dr_sim dr_world)
 
 if(WIN32)
     add_executable(dead_reckoning dead_reckoning.cpp)

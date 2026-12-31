@@ -1,20 +1,28 @@
-// The game: a server and a client in one process, joined by a fake link.
+// The game. Without arguments it plays alone: a server and a client in one process, joined by a fake link.
 //
-//   dead_reckoning                        play
-//   dead_reckoning --screenshot out.png   fly the scripted input, save a picture of where it ends, and exit
-//   dead_reckoning --check-holes          look around in every cell of the level, and fail if there is a hole
+//   dead_reckoning                          play alone
+//   dead_reckoning --connect <address>      play on a dead_reckoning_server. The address is a name or numbers, with
+//                                           ":" and a port behind it if the server is not on the usual one
+//   dead_reckoning --screenshot <out.png>   fly the scripted input, save a picture of where it ends, and exit. Also
+//                                           works together with --connect
+//   dead_reckoning --check-holes            look around in every cell of the level, and fail if there is a hole
 
+#include <charconv>
 #include <chrono>
 #include <cstddef>
 #include <cstdio>
 #include <exception>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/trigonometric.hpp>
+#include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <vector>
 
 #include "app/local_game.h"
+#include "app/remote_game.h"
 #include "client/device_input.h"
 #include "client/scripted_input.h"
 #include "client/tick_clock.h"
@@ -26,10 +34,51 @@
 namespace {
 
 using namespace dr;
+using Clock = std::chrono::steady_clock;
 
-void play(client::Window& window, render::Renderer& renderer, app::LocalGame& game) {
-    using Clock = std::chrono::steady_clock;
+struct Arguments {
+    // Empty: play alone.
+    std::string address;
+    std::uint16_t port = net::kDefaultPort;
+    // Empty: a player at the controls.
+    std::string screenshot_path;
+    bool check_holes = false;
+};
 
+std::optional<Arguments> read_arguments(int argc, char** argv) {
+    Arguments arguments;
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view name = argv[i];
+        if (name == "--check-holes") {
+            arguments.check_holes = true;
+        } else if (name == "--screenshot" && i + 1 < argc) {
+            arguments.screenshot_path = argv[++i];
+        } else if (name == "--connect" && i + 1 < argc) {
+            const std::string_view target = argv[++i];
+            const std::size_t colon = target.find(':');
+            arguments.address = target.substr(0, colon);
+            if (colon != std::string_view::npos) {
+                const char* const end = target.data() + target.size();
+                const auto result = std::from_chars(target.data() + colon + 1, end, arguments.port);
+                if (result.ec != std::errc{} || result.ptr != end) {
+                    return std::nullopt;
+                }
+            }
+        } else {
+            return std::nullopt;
+        }
+    }
+    return arguments;
+}
+
+std::unique_ptr<app::Game> start_game(const Arguments& arguments, const world::Level& level) {
+    if (arguments.address.empty()) {
+        return std::make_unique<app::LocalGame>(level, net::FakeLinkSettings{});
+    }
+    return std::make_unique<app::RemoteGame>(level, arguments.address, arguments.port);
+}
+
+void play(client::Window& window, render::Renderer& renderer, app::Game& game) {
     client::DeviceInput devices;
     client::KeyTurn key_turn;
     client::PlayerSettings settings;
@@ -63,19 +112,22 @@ void play(client::Window& window, render::Renderer& renderer, app::LocalGame& ga
             key_turn = controls.key_turn;
             game.tick(controls.input, settings);
         }
-        // There is nothing to show until the first snapshot arrives.
+        // There is nothing to show until the first tick.
         if (game.scenes().latest) {
             renderer.draw_frame(game.scenes(), tick_clock.fraction());
         }
     }
 }
 
-// One frame per tick, whatever the real time, so the result does not depend on how fast this computer is.
-void fly_script(render::Renderer& renderer, app::LocalGame& game, const std::string& screenshot_path) {
+// One frame per tick, so the result does not depend on how fast this computer is. No faster than 60 ticks a second,
+// because a server in another process keeps to the clock.
+void fly_script(render::Renderer& renderer, app::Game& game, const std::string& screenshot_path) {
     constexpr int kScriptTicks = 2 * sim::kTicksPerSecond;
     constexpr float kLatestScene = 1.0f;
 
+    const Clock::time_point start = Clock::now();
     for (int tick = 0; tick < kScriptTicks; ++tick) {
+        std::this_thread::sleep_until(start + tick * std::chrono::duration<double>(sim::kTickSeconds));
         renderer.wait_for_frame();
         game.tick(client::scripted_input(tick), {.velocity_marker = true});
         renderer.draw_frame(game.scenes(), kLatestScene);
@@ -114,23 +166,25 @@ bool check_holes(render::Renderer& renderer, const world::Level& level) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    const bool scripted = argc == 3 && std::string_view(argv[1]) == "--screenshot";
-    const bool checking = argc == 2 && std::string_view(argv[1]) == "--check-holes";
-    if (argc != 1 && !scripted && !checking) {
-        std::fputs("usage: dead_reckoning [--screenshot <file.png> | --check-holes]\n", stderr);
+    const std::optional<Arguments> arguments = read_arguments(argc, argv);
+    if (!arguments) {
+        std::fputs("usage: dead_reckoning [--connect <address>[:<port>]] [--screenshot <file.png>] | --check-holes\n",
+                   stderr);
         return 2;
     }
+    const bool scripted = !arguments->screenshot_path.empty();
     try {
         const world::Level level = world::make_test_level();
-        app::LocalGame game(level, {});
-        client::Window window(!scripted && !checking);
+        client::Window window(!scripted && !arguments->check_holes);
         render::Renderer renderer(window.handle(), level);
-        if (scripted) {
-            fly_script(renderer, game, argv[2]);
-        } else if (checking) {
+        if (arguments->check_holes) {
             return check_holes(renderer, level) ? 0 : 1;
+        }
+        const std::unique_ptr<app::Game> game = start_game(*arguments, level);
+        if (scripted) {
+            fly_script(renderer, *game, arguments->screenshot_path);
         } else {
-            play(window, renderer, game);
+            play(window, renderer, *game);
         }
     } catch (const std::exception& error) {
         std::fprintf(stderr, "dead_reckoning: %s\n", error.what());

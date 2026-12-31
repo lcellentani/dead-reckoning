@@ -15,7 +15,7 @@ Not built yet: prediction, reconciliation, interpolation and extrapolation (M2).
 | `world` | Level geometry as cells and portals, building it, finding the walls something touches | Ships, players, network |
 | `sim` | Game state and rules: flight, hitting walls. M3: weapons, damage, score | Network, rendering, wall-clock time |
 | `net` | Messages, serialization, transport, the fake test link | Rendering, input devices |
-| `server` | The authoritative sim, the level it runs in, connected players, snapshots | Rendering |
+| `server` | The authoritative sim, the level it runs in, who is playing (joining, leaving, going silent), snapshots | Rendering |
 | `scene` | The `Scene` struct, the last two `Scene`s, blending them | `sim`, network, GPU |
 | `render` | GPU resources, drawing the level, a blended `Scene` and its `Hud` | `sim`, network, where a `Scene` comes from |
 | `client` | Window, input, player settings, writing the `Scene` and its `Hud`. M2: prediction, interpolation | Server internals |
@@ -38,7 +38,7 @@ world   -> nothing
 
 Each module is its own CMake target and sees only the headers of the modules it uses, so breaking the rule breaks the build. The rule is written once in the build, in the root `CMakeLists.txt`. `cmake/dr_module.cmake` also compiles a check into every module, which fails if a forbidden module becomes reachable by accident.
 
-On Linux there is no `render` and no SDL. `client` and `app` build there without their window, so everything else in them is tested on both systems (decision 15).
+On Linux there is no `render` and no SDL. `client` and `app` build there without their window, so everything else in them is tested on both systems (decision 15). The dedicated server is a program on both.
 
 `lab/netcode/` is not a module. It is a small program for learning netcode, which may use the modules, but none of them may use it.
 
@@ -65,7 +65,7 @@ Steps in *italics* arrive in M2.
 2. *`client` applies it to its own ship now (prediction) and keeps it in a history.*
 3. `client` sends it over the link. *It sends the last few, so one lost packet does no harm.*
 4. `server` runs `sim::step` (turn, thrust, move, and off the walls) with the newest input it has from each player, using the previous one again if none arrived. *How early inputs must arrive, and what happens to late ones, is to be decided before M2.*
-5. `server` sends each player a `Snapshot`: the state, and which ship is theirs. *Also the last input it processed from every player.*
+5. `server` sends each player a `Snapshot`: the state, which ship is theirs, and how players who are gone went. *Also the last input it processed from every player.*
 6. *`client` rewinds its ship to the snapshot, replays the inputs the server has not seen yet, and hides any small jump.*
 7. `client` places every ship where the newest snapshot has it. *It places other ships slightly in the past, interpolated between two snapshots, and moves them over to an extrapolated place as they come near.*
 8. `client` writes the result into one `Scene`, with the text and marks of the `Hud`.
@@ -78,8 +78,10 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 
 | Question | Start here |
 | --- | --- |
-| Where does the program start, and what is the main loop? | `src/app/dead_reckoning.cpp` |
-| What happens in one tick, on both sides? | `LocalGame::tick` in `src/app/local_game.cpp` |
+| Where does the program start, and what is the main loop? | `src/app/dead_reckoning.cpp` for the game, `src/app/dedicated_server.cpp` for the server alone |
+| What happens in one tick, on both sides? | `LocalGame::tick` in `src/app/local_game.cpp`, then `src/client/client.cpp` and `src/server/server.cpp` |
+| How does a player join, leave or time out? | The list at the top of `src/net/include/net/messages.h`, then `src/server/server.cpp`. The client's half is `src/client/session.cpp` |
+| Where do players start? | `corner_spots` in `src/world/test_level.cpp`. `src/sim/spawn.cpp` picks one |
 | How does the ship fly? | `src/sim/flight.cpp` |
 | How does a ship collide with a wall? | `move_ship` in `src/sim/wall_hit.cpp`, then `deepest_contact` in `src/world/collision.cpp` |
 | What happens when I fire? | Not yet (M3) |
@@ -114,9 +116,15 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | Flight | The values that say how ships fly: top speed and drag. Part of the state. |
 | Glide | What a ship does between letting go of thrust and stopping. |
 | Contact | Where a sphere overlaps a wall, and how far. |
+| Spawn spot | A place where a player can start. |
 | Tick | One fixed simulation step, 1/60 s. |
 | Input | One player's controls for one tick. |
 | Link | One end of a connection between a client and the server. |
+| Dedicated server | The server as a program of its own, `dead_reckoning_server`. |
+| Join | A client's request to play. Each attempt has its own number, the join id. |
+| Departure | How the last player who flew a ship went: left, or lost connection. |
+| Notice | A short line about another player, such as "Player 2 left". |
+| Game version | A number that stands for the source code of the rules and messages. Different numbers cannot play together. |
 | Snapshot | The state the server sends to clients. |
 | Scene | Everything visible that can change, as it should appear at one tick. Written by `client`. |
 | Hud | What is drawn flat over the picture. Part of the Scene. |
