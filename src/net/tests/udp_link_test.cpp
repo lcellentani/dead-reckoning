@@ -88,6 +88,19 @@ TEST_CASE("a client finds the server again after it was started anew") {
     CHECK(send_until_it_arrives(client.link(), numbered(2), server->links()).has_value());
 }
 
+TEST_CASE("what a client sends right before it goes still arrives") {
+    net::UdpServer server(0, Reach::ThisComputer);
+    auto client = std::make_unique<net::UdpClient>("127.0.0.1", server.port());
+    const auto first = send_until_it_arrives(client->link(), numbered(1), server.links());
+    REQUIRE(first.has_value());
+    drain(*server.links()[first->link]);
+
+    client->link().send(numbered(2));
+    client.reset();
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    CHECK(server.links()[first->link]->receive() == numbered(2));
+}
+
 TEST_CASE("a port that is taken, or a name that does not exist, is reported") {
     net::UdpServer server(0, Reach::ThisComputer);
     CHECK_THROWS_AS(net::UdpServer(server.port(), Reach::ThisComputer), std::runtime_error);

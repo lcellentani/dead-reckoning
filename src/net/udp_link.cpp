@@ -8,13 +8,17 @@
 #include <stdexcept>
 #include <utility>
 
+#include "net/messages.h"
+#include "sim/tick.h"
+
 namespace dr::net {
 
 namespace {
 
-// How long ENet keeps an end that does not answer. Longer than the 5 s after which `server` gives up on a player, so
-// that `server` decides who is still in the game, and the connection is still there for a player who comes back.
+// How long ENet keeps an end that does not answer. Longer than `server` waits for a silent player, so that `server`
+// decides who is still in the game, and the connection is still there for a player who comes back.
 constexpr enet_uint32 kPeerTimeoutMs = 6000;
+static_assert(kPeerTimeoutMs > 1000 * kGoneAfterTicks / sim::kTicksPerSecond);
 // How long one attempt to connect may take before the next.
 constexpr enet_uint32 kConnectTimeoutMs = 2000;
 
@@ -58,9 +62,13 @@ public:
     }
 
     ~UdpHost() {
-        // Without this, the other side would only notice after the timeout.
-        for (End& end : ends_) {
-            enet_peer_disconnect_now(&end.peer, 0);
+        // A server tells its clients, so that they look for the next one at once. A client just goes: ENet would throw
+        // away whatever arrives together with its goodbye, and that is the Leave. The server's ENet then keeps the
+        // connection until its timeout, which costs nothing.
+        if (!server_) {
+            for (End& end : ends_) {
+                enet_peer_disconnect_now(&end.peer, 0);
+            }
         }
         enet_host_destroy(host_);
         enet_deinitialize();
