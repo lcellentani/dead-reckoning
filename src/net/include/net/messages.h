@@ -50,7 +50,8 @@ struct Leave {
     bool operator==(const Leave&) const = default;
 };
 
-// After this long without a packet, either side takes the other for gone.
+// After this long without a packet, either side takes the other for gone. The server lets go of a silent player's keys
+// long before that: see input_to_use in server.cpp.
 inline constexpr int kGoneAfterTicks = 5 * sim::kTicksPerSecond;
 
 // How the last player who flew a ship went.

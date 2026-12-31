@@ -81,6 +81,8 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | Where does the program start, and what is the main loop? | `src/app/dead_reckoning.cpp` for the game, `src/app/dedicated_server.cpp` for the server alone |
 | What happens in one tick, on both sides? | `LocalGame::tick` in `src/app/local_game.cpp`, then `src/client/client.cpp` and `src/server/server.cpp` |
 | How does a player join, leave or time out? | The list at the top of `src/net/include/net/messages.h`, then `src/server/server.cpp`. The client's half is `src/client/session.cpp` |
+| What happens to the ship of a player whose packets stop? | `input_to_use` in `src/server/server.cpp` lets go of the keys first. `receive_packets`, in the same file, removes the ship later |
+| Who says "Player 2 left", and for how long? | `src/client/notices.cpp` on the screen. `src/app/dedicated_server.cpp` prints it in the server's terminal |
 | Where do players start? | `corner_spots` in `src/world/test_level.cpp`. `src/sim/spawn.cpp` picks one |
 | How does the ship fly? | `src/sim/flight.cpp` |
 | How does a ship collide with a wall? | `move_ship` in `src/sim/wall_hit.cpp`, then `deepest_contact` in `src/world/collision.cpp` |
