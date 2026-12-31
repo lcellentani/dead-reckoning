@@ -120,6 +120,8 @@ Ludo drafted these checks (commit `a0a3b69`) and agreed the cuts and additions w
 
 "The bad link" is 100 ms round trip, 20 ms jitter and 5% loss. *Open* marks what must be settled before M2 starts. The size, the bump, what a bump looks like and the size of a correction come from a throwaway without a network (branch `try-ships`, not to be merged), which Ludo flew before M2 started.
 
+Ludo writes one function himself, against failing tests: the one in the server's input buffer that picks, each tick, which input to use for a player when some arrive late or not at all.
+
 **Connection**
 
 - [ ] A dedicated server in WSL2 and two Windows clients run as separate processes and connect over UDP.
