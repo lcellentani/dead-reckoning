@@ -130,7 +130,8 @@ Ludo drafted these checks (commit `a0a3b69`) and agreed the cuts and additions w
 **Own ship**
 
 - [ ] It is predicted and reconciled: whatever the lag, it answers a key or the mouse in the same tick.
-- [ ] On the bad link, 95% of its corrections move it at most 0.5 m, and none more than 0.75 m, also while turning and changing keys. Steady straight flight is the easy case, because there the server guesses a missing input right. Ludo noticed 1 of 10 pushes of 0.5 m, and 4 of 10 of 0.75 m. One missed input stays below that: up to 0.3 m after 100 ms, 0.5 m at a wall. Three in a row do not: about 1 m, 1.4 m at a wall. *Open: how far a correction may turn it. The throwaway only moved the ship, and one missed input in a fast mouse flick is about 5 degrees.*
+- [ ] On the bad link, 95% of its corrections move it at most 0.5 m, and none more than 0.75 m, also while turning and changing keys. Steady straight flight is the easy case, because there the server guesses a missing input right. Ludo noticed 1 of 10 pushes of 0.5 m, and 4 of 10 of 0.75 m. One missed input stays below that: up to 0.3 m after 100 ms, 0.5 m at a wall. Three in a row do not: about 1 m, 1.4 m at a wall.
+- [ ] On the bad link, no correction turns it by more than 5°, also during fast mouse flicks. Ludo flicked to a target and tried to stop on it: with the turn hidden over 0.1 s he noticed 0 of 11 at 5°, 1 of 11 at 3° and 0 of 12 at 1°. Shown at once, he noticed 7 of 11 at 5°, so the hiding is what makes it work. One missed input in a fast flick is about 5°. Larger turns were not tried.
 - [ ] The same holds while it scrapes a wall or clips an edge. The picture takes 0.1 s to follow a correction, and that never moves the camera into a wall.
 - [ ] From the same start and with the same inputs, a minute of flight on Windows and on Linux ends within 1 mm.
 
