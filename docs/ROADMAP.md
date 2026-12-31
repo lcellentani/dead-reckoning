@@ -132,12 +132,12 @@ Ludo writes one function himself, against failing tests: the one in the server's
 
 **Connection**
 
-- [ ] A dedicated server in WSL2 and two Windows clients run as separate processes and connect over UDP.
-- [ ] Two clients can join, and one can leave and join again while the other keeps flying. The ship of a player who quits disappears at once, and the others read a short line, such as "Player 2 left".
-- [ ] After 0.25 s without a packet from a player, the server lets go of their keys, so their ship glides to a stop. It stays in the game and can still be hit, so nobody escapes a fight by pulling the cable. If packets arrive again within 5 s, the player flies on.
-- [ ] After 5 s without a packet, the player times out: the ship disappears, and the others read "Player 2 lost connection". Whoever comes back later joins as a new player.
-- [ ] A client and a server built from different versions refuse to connect, and say why.
-- [ ] Every player starts at their own spot in the small room, in sight of the others, and never inside another ship.
+- [x] A dedicated server in WSL2 and two Windows clients run as separate processes and connect over UDP.
+- [x] Two clients can join, and one can leave and join again while the other keeps flying. The ship of a player who quits disappears at once, and the others read a short line, such as "Player 2 left".
+- [x] After 0.25 s without a packet from a player, the server lets go of their keys, so their ship glides to a stop. It stays in the game and can still be hit, so nobody escapes a fight by pulling the cable. If packets arrive again within 5 s, the player flies on.
+- [x] After 5 s without a packet, the player times out: the ship disappears, and the others read "Player 2 lost connection". Whoever comes back later joins as a new player.
+- [x] A client and a server built from different versions refuse to connect, and say why.
+- [x] Every player starts at their own spot in the small room, in sight of the others, and never inside another ship.
 
 **Own ship**
 
