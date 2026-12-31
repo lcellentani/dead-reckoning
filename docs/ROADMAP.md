@@ -158,6 +158,7 @@ Ludo writes one function himself, against failing tests: the one in the server's
 
 - [ ] Flying at 100 ms feels the same as offline.
 - [ ] He has flown every tunnel and room with a second ship, and written down here which ones feel too tight or too empty. That decides the sizes for M3.
+- [ ] *Optional: M2 can be finished without it, and it then moves to M3.* He has flown for 15 minutes against another person, each on their own computer, and written down here how the bumps and the sizes felt. Until then only pilots that never dodge at the last moment have flown the other ship.
 
 ## M3: Combat
 
