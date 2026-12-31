@@ -25,7 +25,8 @@ if(WIN32)
 endif()
 if(DR_SANITIZE MATCHES "undefined")
     # ENet finds the offset of a field by hand, through a null pointer that it never reads. offsetof() would do the same.
-    target_compile_options(enet PRIVATE -fno-sanitize=null)
+    # Two checks report it. The address sanitizer still sees every real access.
+    target_compile_options(enet PRIVATE -fno-sanitize=null,object-size)
 endif()
 
 if(WIN32)
