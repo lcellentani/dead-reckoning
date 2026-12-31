@@ -5,8 +5,8 @@
 
 namespace dr::sim {
 
-// A ship collides as a sphere, so it can roll next to a wall without catching on it.
-inline constexpr float kShipRadius = 1.0f;  // metres
+// A ship collides as a sphere, so it can roll next to a wall without catching on it. It is drawn a little larger.
+inline constexpr float kShipRadius = 1.5f;  // metres
 
 // How much of its speed into a wall a ship gets back.
 inline constexpr float kBounce = 0.2f;

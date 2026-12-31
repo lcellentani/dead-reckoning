@@ -28,6 +28,8 @@ namespace {
 
 constexpr world::RoomColors kGrey{.walls = {0.5f, 0.5f, 0.5f}, .obstacles = {0.8f, 0.8f, 0.8f}};
 constexpr int kOneSecond = sim::kTicksPerSecond;
+// How far from the middle of big_room() a ship is when it touches a wall.
+constexpr float kAtWall = 30.0f - sim::kShipRadius;
 
 // 60 m in every direction around the origin, so the nearest wall ahead is at z = -30.
 world::Level big_room(std::span<const world::Box> obstacles = {}) {
@@ -79,16 +81,16 @@ world::Level wedge(float degrees) {
 
 TEST_CASE("a head-on hit bounces with 20% of the speed") {
     const world::Level level = big_room();
-    sim::GameState state = ship_at({0.0f, 0.0f, -28.8f}, {0.0f, 0.0f, -29.0f});
+    sim::GameState state = ship_at({0.0f, 0.0f, -kAtWall + 0.2f}, {0.0f, 0.0f, -29.0f});
     state = run_ticks(state, kForward, 1, level);
     CHECK(ship(state).velocity.z == doctest::Approx(5.8f).epsilon(0.02));
-    CHECK(ship(state).position.z == doctest::Approx(-29.0f).epsilon(0.001));
+    CHECK(ship(state).position.z == doctest::Approx(-kAtWall).epsilon(0.001));
 }
 
 TEST_CASE("a slanted hit keeps the speed along the wall") {
     const world::Level level = big_room();
     // No drag, so that the wall is the only thing that changes the velocity.
-    sim::GameState state = ship_at({0.0f, 0.0f, -28.9f}, {15.0f, 3.0f, -10.0f});
+    sim::GameState state = ship_at({0.0f, 0.0f, -kAtWall + 0.1f}, {15.0f, 3.0f, -10.0f});
     state.flight.drag = 0.0f;
     state = run_ticks(state, {}, 1, level);
     CHECK(ship(state).velocity.x == doctest::Approx(15.0f).epsilon(0.001));
@@ -106,7 +108,7 @@ TEST_CASE("a ship held against a wall comes to rest") {
         CHECK(glm::distance(ship(state).position, before) < 0.001f);
     }
     // Starting at the wall, one second is enough.
-    state = run_ticks(ship_at({0.0f, 0.0f, -28.9f}), kForward, kOneSecond, level);
+    state = run_ticks(ship_at({0.0f, 0.0f, -kAtWall + 0.1f}), kForward, kOneSecond, level);
     const glm::vec3 before = ship(state).position;
     CHECK(glm::distance(ship(run_ticks(state, kForward, 1, level)).position, before) < 0.001f);
 }
@@ -114,7 +116,7 @@ TEST_CASE("a ship held against a wall comes to rest") {
 TEST_CASE("a ship held against a wall still strafes at full speed") {
     const world::Level level = big_room();
     const sim::GameState state =
-        run_ticks(ship_at({-28.0f, 0.0f, -29.0f}), {.move = {1.0f, 0.0f, -1.0f}}, 2 * kOneSecond, level);
+        run_ticks(ship_at({-kAtWall + 1.0f, 0.0f, -kAtWall}), {.move = {1.0f, 0.0f, -1.0f}}, 2 * kOneSecond, level);
     CHECK(ship(state).velocity.x > 0.95f * sim::kSidewaysSpeed * sim::Flight{}.top_speed);
 }
 
@@ -132,9 +134,9 @@ TEST_CASE("joints in a flat wall and portals do not change the path") {
 
     const Flight flights[] = {
         // Along the wall at -X, pressed against it, across its joints.
-        {{-28.5f, -5.0f, 25.0f}, {-1.0f, 0.3f, -1.0f}},
+        {{-kAtWall + 0.5f, -5.0f, 25.0f}, {-1.0f, 0.3f, -1.0f}},
         // The same into the edge between the wall and the floor.
-        {{-28.5f, -28.5f, 25.0f}, {-1.0f, -1.0f, -1.0f}},
+        {{-kAtWall + 0.5f, -kAtWall + 0.5f, 25.0f}, {-1.0f, -1.0f, -1.0f}},
         // Through the middle of the room and its portals.
         {{3.0f, 25.0f, 20.0f}, {-0.2f, -1.0f, -1.0f}},
     };
@@ -168,10 +170,11 @@ TEST_CASE("a ship that clips the edge of a doorway is pushed into the opening") 
                     std::array<world::Quad, 1>{far_end}, kGrey);
     world::connect_portals(level.cells);
 
+    // How far the centre is inside the opening, in radii.
     for (const float inside : {0.05f, 0.3f, 0.6f, 0.95f}) {
         for (const glm::vec2 side : {glm::vec2{1.0f, 0.0f}, glm::vec2{0.0f, -1.0f}, glm::vec2{1.0f, 1.0f}}) {
             CAPTURE(inside);
-            const glm::vec2 across = (4.0f - inside) * side;
+            const glm::vec2 across = (4.0f - inside * sim::kShipRadius) * side;
             sim::GameState state = ship_at({across.x, across.y, -10.0f});
             state = run_ticks(state, kForward, 3 * kOneSecond, level);
             CHECK(ship(state).position.z < -40.0f);
@@ -183,9 +186,11 @@ TEST_CASE("a ship that clips the edge of a doorway is pushed into the opening") 
 TEST_CASE("a column's edge pushes the ship aside") {
     const std::array column{world::box_around({}, {4.0f, 60.0f, 4.0f})};
     const world::Level level = big_room(column);
+    // How far the centre is beside the column, in radii.
     for (const float outside : {0.05f, 0.5f, 0.95f}) {
         CAPTURE(outside);
-        const sim::GameState state = run_ticks(ship_at({2.0f + outside, 0.0f, 20.0f}), kForward, 3 * kOneSecond, level);
+        const float beside = 2.0f + outside * sim::kShipRadius;
+        const sim::GameState state = run_ticks(ship_at({beside, 0.0f, 20.0f}), kForward, 3 * kOneSecond, level);
         CHECK(ship(state).position.z < -20.0f);
     }
 }
@@ -210,7 +215,7 @@ TEST_CASE("pushed into a corner of 30 degrees, a ship stays inside, gains no spe
     const glm::vec3 before = ship(state).position;
     CHECK(glm::distance(ship(run_ticks(state, into_corner, 1, level)).position, before) < 0.001f);
     // It got as far as a sphere can.
-    CHECK(before.x == doctest::Approx(1.0f / std::sin(glm::radians(15.0f))).epsilon(0.02));
+    CHECK(before.x == doctest::Approx(sim::kShipRadius / std::sin(glm::radians(15.0f))).epsilon(0.02));
 }
 
 TEST_CASE("10,000 random flights at twice the highest speed never leave the test level") {

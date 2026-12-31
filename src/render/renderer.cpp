@@ -24,7 +24,7 @@ namespace dr::render {
 namespace {
 
 constexpr float kVerticalFieldOfView = glm::radians(60.0f);
-// Metres. Walls stay at least a ship's radius of 1 m from the camera, and even in the corners of a very wide screen
+// Metres. Walls stay at least a ship's radius of 1.5 m from the camera, and even in the corners of a very wide screen
 // this stays clear of them. Much closer, and rounding on the GPU now and then leaves a pixel of a wall undrawn.
 constexpr float kNearPlane = 0.4f;
 constexpr float kFarPlane = 500.0f;  // metres
