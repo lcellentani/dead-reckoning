@@ -23,6 +23,10 @@ target_include_directories(enet SYSTEM INTERFACE ${enet_SOURCE_DIR}/include)
 if(WIN32)
     target_link_libraries(enet INTERFACE winmm ws2_32)
 endif()
+if(DR_SANITIZE MATCHES "undefined")
+    # ENet finds the offset of a field by hand, through a null pointer that it never reads. offsetof() would do the same.
+    target_compile_options(enet PRIVATE -fno-sanitize=null)
+endif()
 
 if(WIN32)
     # Static, so the game is one .exe with no DLL to copy next to it.
