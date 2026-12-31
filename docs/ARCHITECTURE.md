@@ -6,7 +6,7 @@ Reading this page should take five minutes. If it grows past that, cut it.
 
 The game is a function: `step(state, inputs) -> state`, run 60 times a second. The server runs it and is always right. Each client runs the same function early for its own ship, so controls feel instant, and corrects itself when the server disagrees. Everything else is either getting inputs in or getting pixels out. Single-player is a server and a client in one process, so there is only one code path.
 
-Not built yet: prediction, reconciliation, interpolation and UDP (M2). They are marked below.
+Not built yet: prediction, reconciliation, interpolation and extrapolation (M2). They are marked below.
 
 ## Modules
 
@@ -54,7 +54,7 @@ src/sim/tests/         its tests, which become the program dr_sim_tests
 ## Three shapes that everything relies on
 
 - **`GameState` is one plain struct** in `sim`: fixed-size arrays, no pointers, trivially copyable. Saving, rewinding and comparing states stay simple because of it. A `static_assert` guards it.
-- **`Link` is the only way to send bytes.** `net` has a fake one with configurable latency, jitter and loss, for tests and single-player. M2 adds one over ENet for real play, and only that one will include ENet.
+- **`Link` is the only way to send bytes.** `net` has a fake one with configurable latency, jitter and loss, for tests and single-player, and one over UDP for real play. Only `udp_link.cpp` includes ENet.
 - **`Scene` is the only way to show anything that changes.** `client` writes one full `Scene` per tick, and `render` draws a blend of the last two without knowing `sim` exists. Level geometry never changes, so `render` reads it from `world` once.
 
 ## One tick, end to end
@@ -85,6 +85,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | What happens when I fire? | Not yet (M3) |
 | What is in a packet? | `src/net/include/net/messages.h` |
 | How do latency, jitter and loss work? | `src/net/fake_link.cpp` |
+| How do packets get to another computer? | `src/net/udp_link.cpp` |
 | Where is a misprediction corrected? | In the game, not yet (M2). In the lab, `lab/netcode/reconcile.cpp` |
 | How is motion smooth when frames and ticks do not line up? | `src/client/tick_clock.cpp`, then `src/scene/scene_history.cpp`. For the mouse, `src/client/mouse_motion.cpp` |
 | What does the player see, given a snapshot? | `src/client/write_scene.cpp` |

@@ -182,3 +182,12 @@ Newest last. Each entry: what we chose, why, what we gave up, and what would cha
 - **Why 15 m:** Ludo saw little difference between the distances. Nearer, the ship seems to lunge: 40 m/s at 15 m and about 50 at 10 m, for a real 28. Farther, it slips where the player may be aiming.
 - **Gave up:** snapshots must carry every player's last input. A ship that turns away at the last moment may still throw the player back, and is then corrected.
 - **Change if:** aiming in M3 suffers from it, or jitter and loss make the guess worse than the 1.3 m in the check.
+
+## 27. ENet only carries packets, and finds out who is at the other end
+
+- **Choice:** everything we send is one unreliable, unsequenced ENet packet: plain UDP. Joining, leaving and timing out are our own messages over a `Link`.
+- **Why:** the fake link and the real one then behave alike, so joining and leaving are tested under loss without a network. Waiting for a lost packet to be resent would hold up the newer ones behind it.
+- **The trap:** ENet drops unreliable packets by itself when the round trip grows ("throttling"). On a link with jitter that only adds loss, so it is switched off.
+- **Two timeouts:** `server` gives up on a player after 5 s, ENet on a connection after 6 s. So `server` decides who is in the game.
+- **Gave up:** IPv6, which ENet does not know.
+- **Change if:** something must arrive for certain and cannot simply be repeated.

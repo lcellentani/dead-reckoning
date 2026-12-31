@@ -13,7 +13,7 @@ using Packet = std::vector<std::byte>;
 // It promises as little as UDP does: a packet arrives whole or not at all, and packets can arrive late or out of
 // order. We never wait for a lost one to be resent, as TCP would, because by then a newer one has replaced it.
 //
-// FakeLink is the only version so far. Real play over UDP comes in M2.
+// FakeLink carries them inside one process, udp_link.h over a real network.
 class Link {
 public:
     virtual ~Link() = default;

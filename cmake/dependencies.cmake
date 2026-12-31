@@ -12,7 +12,17 @@ FetchContent_Declare(doctest
     GIT_TAG v2.5.3
     GIT_SHALLOW TRUE
     SYSTEM EXCLUDE_FROM_ALL)
-FetchContent_MakeAvailable(glm doctest)
+FetchContent_Declare(enet
+    GIT_REPOSITORY https://github.com/lsalzman/enet.git
+    GIT_TAG v1.3.18
+    GIT_SHALLOW TRUE
+    SYSTEM EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(glm doctest enet)
+# Its own CMake files leave these to whoever uses it.
+target_include_directories(enet SYSTEM INTERFACE ${enet_SOURCE_DIR}/include)
+if(WIN32)
+    target_link_libraries(enet INTERFACE winmm ws2_32)
+endif()
 
 if(WIN32)
     # Static, so the game is one .exe with no DLL to copy next to it.
