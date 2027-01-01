@@ -45,6 +45,7 @@ struct Hud {
 
 // Everything visible that can change, as it should appear at one tick.
 struct Scene {
+    // Where the player's own ship is. write_scene() in `client` sets it.
     Pose camera;
     // The ships to draw. The one the camera sits in is not among them.
     std::vector<SceneShip> ships;

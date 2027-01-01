@@ -93,7 +93,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | How do packets get to another computer? | `src/net/udp_link.cpp` |
 | Where is a misprediction corrected? | In the game, not yet (M2). In the lab, `lab/netcode/reconcile.cpp` |
 | How is motion smooth when frames and ticks do not line up? | `src/client/tick_clock.cpp`, then `src/scene/scene_history.cpp`. For the mouse, `src/client/mouse_motion.cpp` |
-| What does the player see, given a snapshot? | `src/client/write_scene.cpp` |
+| Where is the camera set, and why do I not see my own ship? | `src/client/write_scene.cpp` |
 | How does a cell get drawn, or skipped? | `Renderer::draw_surfaces` in `src/render/renderer.cpp`. Nothing is skipped yet |
 | Where is the level built, and where are its sizes? | `src/world/test_level.cpp`. The sizes are in `src/world/include/world/test_level.h` |
 | How are rooms, tunnels and obstacles turned into cells? | `src/world/level_builder.cpp` |
@@ -118,6 +118,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | Opening | Where a tunnel meets a room: a hole in the room's wall, filled by a portal. |
 | Obstacle | A solid box inside a room. The cells go around it. |
 | Ship | What a player flies. Named by its index in `GameState::ships`, everywhere. |
+| Own ship | The ship that a client's player flies. The server owns it like every other ship, and each snapshot says which one it is. The camera sits in it, so it is not drawn. |
 | Flight | The values that say how ships fly: top speed and drag. Part of the state. |
 | Glide | What a ship does between letting go of thrust and stopping. |
 | Contact | Where a sphere overlaps a wall, and how far. |
@@ -140,6 +141,7 @@ Fill this with real paths as code lands. It is the most useful table on this pag
 | Pose | A position and an orientation. |
 | Prediction | A client simulating its own ship ahead of the server. |
 | Reconciliation | Rewinding to a snapshot and replaying unprocessed inputs. |
+| Correction | How far reconciliation moves or turns the own ship from where it was predicted. Zero if the prediction was right. |
 | Interpolation | Placing remote ships between two received snapshots. Done by `client`, once per tick. |
 | Extrapolation | Placing a remote ship where it should be by now, by replaying its last known input. Only near the player, from M2. |
 | Dead reckoning | The project name. As a technique, it is another word for extrapolation. Use that one. |
