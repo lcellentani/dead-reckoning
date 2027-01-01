@@ -165,7 +165,7 @@ Ludo writes one function himself, against failing tests: the one in the server's
 **Ludo judges**
 
 - [ ] Flying at 100 ms feels the same as offline.
-- [ ] He has flown every tunnel and room with a second ship, and written down here which ones feel too tight or too empty. That decides the sizes for M3. So far, on 2027-01-01, on one computer against the ship that flies the lap: the bump and the 3 m size in the tunnels felt OK. The rooms are still to be judged.
+- [x] He has flown every tunnel and room with a second ship, and written down here which ones feel too tight or too empty. That decides the sizes for M3. On 2027-01-01, on one computer against the ship that flies the lap, the bump felt OK, and so did the 3 m size in tunnels and rooms. No size changes for now.
 - [ ] *Optional: M2 can be finished without it, and it then moves to M3.* He has flown for 15 minutes against another person, each on their own computer, and written down here how the bumps and the sizes felt. Until then only pilots that never dodge at the last moment have flown the other ship.
 
 ## M3: Combat
@@ -197,7 +197,7 @@ Cut from M1 on 2026-12-28, in Ludo's wording apart from small trims. Read the ma
 - Levels use vertical shafts, spiral ramps and stacked rooms, never feeling like a flat 2D floor plan extruded upward.
 - Tight, high-speed tunnels regularly open into larger multi-tiered rooms (arenas) that give players room to circle-strafe, trichord and read enemy positions.
 - Dead-end nooks, sharp acute corners and overhanging struts are wide enough that the ship can always turn around or back out cleanly.
-- Distinct colour palettes, lighting temperatures or unique geometric props differentiate major zones, so players know where they are even when flying upside down. *Ludo lost his orientation a couple of times while flying with a second ship on 2027-01-01. Fine for now; he wants to look at it again after M3.*
+- Distinct colour palettes, lighting temperatures or unique geometric props differentiate major zones, so players know where they are even when flying upside down. *On 2027-01-01, chasing the second ship, Ludo lost track of his own orientation a couple of times, mostly in large rooms. He could always tell where the other ship was facing. Fine for now; he wants to look at it again after M3.*
 - Junctions, where a player can choose between ways. The test level is a single loop, so everyone knows where the other ship will come out. (Cut from M2, with vents and intersections. It may be wanted in M3.)
 
 **Controls and settings, no milestone yet**
