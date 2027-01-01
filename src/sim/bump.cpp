@@ -23,7 +23,7 @@ bool overlap(const Ship& a, const Ship& b) {
     return a.active && b.active && glm::distance(a.position, b.position) < 2.0f * kShipRadius;
 }
 
-Pair part(Ship first, Ship second) {
+Pair push_ships_apart(Ship first, Ship second) {
     const glm::vec3 between = second.position - first.position;
     const float distance = glm::length(between);
     // Two ships in exactly the same place have no direction to part in. Any will do, if it is always the same one.
@@ -55,10 +55,10 @@ std::array<Ship, kMaxShips> bump_ships(std::array<Ship, kMaxShips> ships, const 
                     continue;
                 }
                 any = true;
-                const Pair parted = part(ships[a], ships[b]);
+                const Pair apart = push_ships_apart(ships[a], ships[b]);
                 // Walls have the last word: ships may overlap for a moment, but none ever leaves the level.
-                ships[a] = push_out_of_walls(parted.first, level);
-                ships[b] = push_out_of_walls(parted.second, level);
+                ships[a] = push_out_of_walls(apart.first, level);
+                ships[b] = push_out_of_walls(apart.second, level);
             }
         }
         if (!any) {
